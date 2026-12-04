@@ -444,7 +444,8 @@
       '<label class="chk"><input type="checkbox" name="agree" value="1"><span>' + (PRIVACY_URL ? '<a href="' + esc(PRIVACY_URL) + '" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>' : "利用規約・プライバシーポリシー") + "を読み、同意します<span class=\"req\">必須</span></span></label>" +
       '<p class="err" role="alert"></p><button type="submit" class="go">この内容で申し込む</button>' +
       '<p class="fine">いただいた内容は、ご予約のご連絡とお知らせ配信（希望された方のみ）にだけ使います。</p>';
-    log.appendChild(f); show(f);
+    log.appendChild(f);
+    setTimeout(() => f.scrollIntoView({ behavior: "smooth", block: "start" }), 50);   // フォームの頭（メニューの上）で止める
     estEl = f.querySelector(".est"); renderEst(); updBar();
     const E = f.elements;
     if (SRC.ref) { E.code.value = SRC.ref; f.querySelector('input[name="how"][value="ご紹介"]').checked = true; }
