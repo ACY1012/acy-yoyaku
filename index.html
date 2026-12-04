@@ -200,7 +200,7 @@
     if (o && now - o.at > 90 * 864e5) o = null;                 // 90日たったら忘れる
     const ref = (q.get("ref") || q.get("r") || "").trim().replace(/[^\w\-]/g, "").slice(0, 30);
     const pick = n => (q.get(n) || "").slice(0, 120);
-    const fresh = { utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign"), utm_term: pick("utm_term"),
+    const fresh = { utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign"), utm_term: pick("utm_term"), utm_content: pick("utm_content"),
       gclid: pick("gclid"), yclid: pick("yclid"), referrer: (document.referrer || "").slice(0, 200) };
     if (!o) o = { ref: "", at: now };
     if (ref) { o.ref = ref; o.at = now; }                         // 紹介リンクは、あとから踏んだものを優先
@@ -530,7 +530,7 @@
       counts: Object.fromEntries(Object.keys(P).filter(k => k in S).map(k => [k, S[k]])),
       flags: { osoujiUnknown: S.osoujiUnknown, highUnknown: S.highUnknown },
       clientTotal: c.total, summary: summary(),
-      src: { utm_source: SRC.utm_source || "", utm_medium: SRC.utm_medium || "", utm_campaign: SRC.utm_campaign || "", utm_term: SRC.utm_term || "", gclid: SRC.gclid || "", yclid: SRC.yclid || "", referrer: SRC.referrer || "" },
+      src: { utm_source: SRC.utm_source || "", utm_medium: SRC.utm_medium || "", utm_campaign: SRC.utm_campaign || "", utm_term: SRC.utm_term || "", utm_content: SRC.utm_content || "", gclid: SRC.gclid || "", yclid: SRC.yclid || "", referrer: SRC.referrer || "" },
       page: location.href.split("#")[0].slice(0, 300)
     };
     const go = f.querySelector(".go");
