@@ -418,7 +418,7 @@
   async function book(){
     const f = document.createElement("form");
     f.className = "ask"; f.noValidate = true; f.setAttribute("autocomplete", "on");
-    const fromAd = SRC.gclid ? "Googleの広告" : SRC.yclid ? "Yahoo!の広告" : SRC.utm_source ? "その他の広告" : "";
+    const fromAd = SRC.gclid ? "Googleの広告" : SRC.yclid ? "Yahoo!の広告" : (SRC.utm_source && SRC.utm_source !== "peraichi") ? "その他の広告" : "";   // peraichi＝自社LPから来た印なので選ばない
     f.innerHTML =
       '<h2 class="ft">ご予約フォーム</h2><p class="s">メニューの数を選ぶと概算が出ます。送信後、3営業日以内に担当者からご連絡して日程を確定します。</p>' +
       '<h3 class="fh">1. メニューと台数を選ぶ</h3><div class="est"></div>' +
