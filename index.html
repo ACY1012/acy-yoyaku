@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>かんたんWeb予約｜エアコンクリーニングACY</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="ボタンを押すだけで料金がその場で分かる、エアコンクリーニングACYのWeb予約です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  /* LPの色に合わせる：紺（ロゴ）×オレンジ（申込ボタン）×黄（吹き出し） */
+  :root{--n:#1d4c8f;--n-d:#123461;--n-l:#e8f0fb;--o:#f08300;--o-d:#d26a00;--y:#ffe14d;--red:#d93025;--ink:#222a33;--muted:#66717d;--line:#dbe4ef;--bg:#f3f7fc}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-padding-top:70px;scroll-padding-bottom:90px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+  button{font:inherit;cursor:pointer}
+  .hd{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px}
+  .logo{background:var(--n);color:#fff;font-weight:900;font-size:15px;border-radius:6px;padding:5px 10px;white-space:nowrap}
+  .hd small{font-size:12px;color:var(--muted);text-align:right;line-height:1.3}
+  .hero{background:linear-gradient(160deg,var(--n) 0%,var(--n-d) 100%);color:#fff;padding:22px 16px 30px;text-align:center;position:relative}
+  .hero b{display:block;font-size:clamp(26px,7vw,36px);font-weight:900;line-height:1.2}
+  .hero span{display:inline-block;background:var(--y);color:var(--n-d);font-weight:900;border-radius:999px;padding:3px 14px;margin:10px 0 0;font-size:15px}
+  .hero p{margin:10px 0 0;font-size:15px;opacity:.92}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 12px}
+  #log{display:flex;flex-direction:column;gap:10px}
+  .msg{display:flex;gap:8px;align-items:flex-start;animation:pop .25s ease-out}
+  .ava{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18);overflow:hidden}
+  .ava svg{display:block;width:100%;height:100%}
+  .hero .dog{width:84px;height:84px;margin:0 auto 6px;border-radius:50%;border:3px solid var(--y);overflow:hidden}
+  .hero .dog svg{display:block;width:100%;height:100%}
+  .faqa{background:var(--n-l);border-radius:10px;padding:8px 10px;margin-top:4px}
+  .faqs{display:flex;gap:6px;margin:2px 0 4px 50px}
+  .faqs input{flex:1;font:inherit;font-size:16px;padding:10px;border:2px solid var(--n);border-radius:10px}
+  .faqs button{flex:none;background:var(--n);color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:900}
+  @media(max-width:420px){.faqs{margin-left:0}}
+  .bub{background:#fff;border:2px solid var(--line);border-radius:4px 16px 16px 16px;padding:10px 13px;max-width:calc(100% - 50px)}
+  .bub p{margin:0 0 .45em}.bub p:last-child{margin:0}
+  .bub strong{color:var(--red)}
+  .bub .s{font-size:15px;color:var(--muted)}
+  .msg.me{justify-content:flex-end}
+  .msg.me .bub{background:var(--n);border-color:var(--n);color:#fff;border-radius:16px 4px 16px 16px;font-weight:700}
+  .typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9db0c8;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{50%{opacity:.25}}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}}
+  @media (prefers-reduced-motion:reduce){.msg,.opts,form.ask{animation:none}}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px 50px;animation:pop .25s ease-out}
+  .opts button{font-weight:900;font-size:17px;background:#fff;color:var(--n-d);border:2px solid var(--n);border-radius:12px;padding:10px 12px;min-height:50px;line-height:1.3;flex:1 1 calc(50% - 8px)}
+  .opts button small{display:block;font-size:13px;font-weight:700;opacity:.8}
+  .opts button .yen{display:block;color:var(--o-d);font-size:15px}
+  .opts button.wide{flex-basis:100%}
+  .opts button.main{background:linear-gradient(#ff9d2e,var(--o));border-color:var(--o-d);color:#fff}
+  .opts button.main .yen{color:#fff}
+  .opts button.pick{position:relative;padding-left:40px;text-align:left}
+  .opts button.pick::before{content:"";position:absolute;left:12px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--n);border-radius:5px;background:#fff}
+  .opts button.pick.on{background:var(--n-l)}
+  .opts button.pick.on::before{background:var(--n);box-shadow:inset 0 0 0 3px #fff}
+  .opts button.best{border-color:var(--o)}
+  .opts button.best::after{content:"いちばんお得";position:absolute;right:8px;top:-10px;background:var(--red);color:#fff;font-size:11px;padding:1px 8px;border-radius:999px}
+  .opts button{position:relative}
+  .opts button:disabled{opacity:.4;cursor:default}
+  .opts.step{flex-direction:column}
+  .stp{display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px}
+  .stp button{flex:none;width:56px;height:56px;border-radius:50%;font-size:28px;padding:0;min-height:0}
+  .stp output{font-size:34px;font-weight:900;min-width:1.6em;text-align:center;color:var(--n-d)}
+  .stp span{font-weight:700}
+  .grid3 button{flex:1 1 calc(33.3% - 8px);font-size:15px;min-height:44px;padding:8px 4px}
+  /* 概算の枠 */
+  .est{background:#fffbe3;border:2px dashed #e0b400;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:16px}
+  .est-t{margin:0 0 6px;font-size:14px;font-weight:900;color:var(--n-d)}
+  .eg{font-size:13px;font-weight:900;color:#fff;background:var(--n);display:inline-block;border-radius:6px;padding:1px 8px;margin:10px 0 2px}
+  .erow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed #ead58c}
+  .erow.sub{padding-left:12px}
+  .el{flex:1}
+  .el b{display:block;font-size:15px;line-height:1.35}
+  .el small{color:var(--muted);font-size:13px;white-space:nowrap}
+  .es{display:flex;align-items:center;gap:4px;flex:none}
+  .es button{width:40px;height:40px;border-radius:50%;border:2px solid var(--n);background:#fff;color:var(--n-d);font-size:22px;font-weight:900;padding:0;line-height:1}
+  .es button:disabled{border-color:#d7dde4;color:#c3cad3}
+  .es output{min-width:1.8em;text-align:center;font-weight:900;font-size:20px}
+  .eoff{color:var(--red);font-weight:900;font-size:15px;margin-top:8px}
+  .sum{font-size:clamp(30px,9vw,40px);font-weight:900;color:var(--red);line-height:1.1;margin-top:8px;white-space:nowrap}
+  .sum small{font-size:15px;color:var(--ink)}
+  .eadd{margin-top:8px;width:100%;background:#fff;border:2px solid var(--n);color:var(--n-d);border-radius:999px;padding:8px;font-weight:900;font-size:15px}
+  .est ul{margin:8px 0 0;padding-left:1.2em;font-size:14px}
+  .mt{font-weight:900;font-size:18px;margin:0 0 4px!important}
+  .menu{display:flex;flex-direction:column;margin:0 0 6px}
+  .mi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .mi b{display:block;font-size:16px}.mi small{display:block;font-size:13px;color:var(--muted)}
+  .mi .yen{display:block;font-weight:900;color:var(--red);font-size:18px}.mi .yen small{display:inline;color:var(--muted)}
+  .mi button{flex:none;background:#14b85a;color:#fff;border:0;border-radius:999px;padding:10px 14px;font-weight:900;font-size:14px}
+  .mi button:disabled{opacity:.4}
+  .mg{font-weight:900;color:var(--n-d);margin:12px 0 0!important;padding-bottom:2px;border-bottom:2px solid var(--n)}
+  .mo{background:#f6f8fa;border-radius:8px;padding:6px 10px;margin:4px 0 6px;font-size:14px}
+  .mo>small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+  .mo div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+  .mo div:last-child{border-bottom:0}
+  .mo b{color:var(--red);white-space:nowrap}
+  .ft{font-size:22px;margin:0 0 4px;color:var(--n-d)}
+  .fh{font-size:17px;margin:16px 0 6px;padding:6px 10px;background:var(--n);color:#fff;border-radius:8px}
+  .est .eg:first-child{margin-top:0}
+  .eh{display:block;font-size:13px;color:var(--n-d);margin:2px 0 0}
+  .sumt{font-weight:900;margin-top:10px;font-size:15px}
+  details.ng{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:14px}
+  details.ng summary{font-weight:700;cursor:pointer}
+  /* 申込みの枠 */
+  form.ask{margin:2px 0 4px 0;background:#fff;border:2px solid var(--n);border-radius:12px;padding:14px;animation:pop .25s ease-out}
+  form.ask label,form.ask .fq{display:block;font-weight:700;font-size:15px;margin:0 0 14px}
+  form.ask input,form.ask select,form.ask textarea{display:block;width:100%;font:inherit;font-size:17px;padding:10px;border:1px solid #c9d4e2;border-radius:8px;margin-top:3px;background:#fff}
+  form.ask input:focus,form.ask select:focus,form.ask textarea:focus{outline:3px solid #ffc37a;border-color:var(--o)}
+  form.ask small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
+  form.ask .req,form.ask .opt{font-size:12px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+  form.ask .req{background:var(--red);color:#fff}
+  form.ask .opt{background:#e9edf2;color:var(--muted)}
+  form.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  form.ask .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  form.ask .chips label{margin:0;font-weight:700}
+  form.ask .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  form.ask .chips span{display:inline-block;border:2px solid #c9d4e2;border-radius:999px;padding:7px 12px;font-size:15px;background:#fff;cursor:pointer}
+  form.ask .chips input:checked+span{border-color:var(--n);background:var(--n);color:#fff}
+  form.ask .chips input:focus-visible+span{outline:3px solid #ffc37a}
+  form.ask .dt{background:var(--n-l);border-radius:10px;padding:8px;margin-top:6px}
+  form.ask .dt b{font-size:14px}
+  form.ask .dt input{margin:4px 0 0}
+  form.ask .addday{background:#fff;border:2px solid var(--n);color:var(--n-d);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;margin-top:8px}
+  form.ask .chk{display:flex;gap:8px;align-items:flex-start;font-weight:700}
+  form.ask .chk input{width:22px;height:22px;flex:none;margin:2px 0 0}
+  form.ask .refok{background:#e9f7ec;color:#1b6b31;border-radius:6px;padding:4px 8px;margin-top:4px;font-size:13px;font-weight:700}
+  form.ask .go{width:100%;font-weight:900;font-size:20px;border:0;border-radius:999px;padding:14px;color:#fff;background:linear-gradient(#ff9d2e,var(--o));box-shadow:0 3px 0 var(--o-d)}
+  form.ask .go:disabled{opacity:.6}
+  form.ask .err{color:var(--red);font-weight:700;font-size:15px;margin:0 0 8px;min-height:1em}
+  form.ask .fine{font-size:13px;color:var(--muted);margin:10px 0 0}
+  form.ask .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  form.ask [hidden]{display:none!important}
+  .flash{animation:fl 1.2s 2}
+  @keyframes fl{50%{background:#fff1c9}}
+  .rno{font-size:20px}
+  .rno b{color:var(--red);letter-spacing:.04em}
+  .demo{background:#fff3e0;border-left:4px solid var(--o);border-radius:6px;padding:6px 10px;font-size:14px}
+  /* 下の帯：いまの合計 */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--n-d);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s}
+  .bar.on{transform:none}
+  .bar .t{font-size:13px;line-height:1.2}
+  .bar .t b{display:block;font-size:26px;color:var(--y);white-space:nowrap}
+  .bar button{flex:none;background:linear-gradient(#ff9d2e,var(--o));color:#fff;border:0;border-radius:999px;font-weight:900;font-size:15px;padding:10px 16px}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:20px 12px}
+  @media(max-width:420px){.opts{margin-left:0}.bub{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="hd"><span class="logo">エアコンクリーニング ACY</span><small>受付時間<br>平日10:00〜17:00</small></header>
+<section class="hero">
+  <div class="dog"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff4dc"/><path d="M14 20c-6 2-9 14-6 24 2 5 7 5 9 1l4-17z" fill="#c4802f"/><path d="M50 20c6 2 9 14 6 24-2 5-7 5-9 1l-4-17z" fill="#c4802f"/><ellipse cx="32" cy="33" rx="18" ry="19" fill="#e5a957"/><path d="M32 14c-4 0-7 3-7 3s3-1 7-1 7 1 7 1-3-3-7-3z" fill="#f0c27a"/><ellipse cx="32" cy="43" rx="11" ry="9" fill="#f7deb0"/><circle cx="24.5" cy="31" r="2.6" fill="#2a1a10"/><circle cx="39.5" cy="31" r="2.6" fill="#2a1a10"/><circle cx="25.3" cy="30.2" r=".9" fill="#fff"/><circle cx="40.3" cy="30.2" r=".9" fill="#fff"/><ellipse cx="32" cy="38.5" rx="4" ry="3" fill="#2a1a10"/><path d="M32 41.5v2.5m0 0c-2 2-5 2-6 0m6 0c2 2 5 2 6 0" stroke="#2a1a10" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M29.5 45.5c0 4 5 4 5 0z" fill="#ef7f8e"/><circle cx="20" cy="38" r="2.4" fill="#f4a28c" opacity=".55"/><circle cx="44" cy="38" r="2.4" fill="#f4a28c" opacity=".55"/></svg></div>
+  <b>かんたんWeb予約</b>
+  <span>ボタンを押すだけ・料金がその場で分かる</span>
+  <p>出張費0円／汚れによる追加料金は基本なし</p>
+</section>
+<main class="wrap"><div id="log" aria-live="polite"></div></main>
+<div class="bar" id="bar"><div class="t">いまの合計（税込）<b id="barSum">0円</b></div><button type="button" id="barGo">内訳を見る</button></div>
+<footer>© エアコンクリーニングACY</footer>
+
+<script>
+{
+  // ===== 設定（ここだけ直せば動きが変わる）=====
+  // 受け口：Google Apps Script の /exec の URL。空のあいだは「見本」として動き、どこにも送らない
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbyNoQKPWXpLNoBns_5A2qr1A8ZkixsrSUtSjHsqKnBojhd4I0ts3hpFT_plDLEl3VlF/exec";
+  // 利用規約・プライバシーポリシーのページ（決まったら入れる）
+  const PRIVACY_URL = "";
+  // 送れなかったときの控えの送り先（LPのお申込み先）
+  const MAIL_TO = "acy.osaka@gmail.com";
+
+  // 料金（税込・LP https://acy-lp1.hp.peraichi.com/ の料金表より 2026-12-04）
+  const P = {
+    normal: 6000, osouji: 10000, tenkase: 20400,          // 天カセ＝通常6,000円＋14,400円
+    coat: 2500, outdoor: 4000, drain: 2500, matome: 5000, maru: 7000, high: 3000,
+    tate: 10000, drum: 22000, kg8: 2000, dryer: 2000, pan: 2500, beat: 2500, heat: 2500,
+    hood: 10000
+  };
+  const AREAS = ["大阪府", "兵庫県", "和歌山県", "滋賀県", "三重県", "愛知県", "岐阜県", "静岡県", "神奈川県", "千葉県", "茨城県", "栃木県", "長野県", "宮城県", "福岡県", "佐賀県", "熊本県", "大分県"];
+  // 案内係：ゴールデンレトリバー（名前は仮）
+  const DOG_NAME = "レトくん";
+  const DOG = document.querySelector(".hero .dog").innerHTML;
+  // 予約後のよくある質問：ありがとうエアコンの FAQ台帳（2026-11-10 v1.2）と同じ答え。ACYのLPと数字が違う所だけ差し替え（料金・時間帯・作業時間・支払い方法など）
+  const FAQ = [{"id":"A01","c":"当日のこと","q":"何時ごろ来ますか？","k":"到着時間・何時に来る・時間帯・来る時間","a":"到着の時間は、お申し込みで選んだ時間帯（9〜12時・12〜15時・15〜18時）の中でご案内します。確定した時間は担当者からのご連絡でお伝えします。"},{"id":"A02","c":"当日のこと","q":"作業は何分くらいかかりますか？","k":"所要時間・どのくらいかかる・時間はどれくらい","a":"作業時間の目安は、エアコン1台あたり1〜2時間前後、洗濯機1台3〜5時間前後、レンジフード1台2〜4時間前後です。機種や設置の状況、汚れ具合で前後することがあります。"},{"id":"A03","c":"当日のこと","q":"作業中、家にいないといけませんか？","k":"在宅・立ち会い・留守・外出","a":"当日は、立ち会いの方にいていただく形でご案内しています。どなたが立ち会うかは、担当者からの確認のときにお知らせください。"},{"id":"A04","c":"当日のこと","q":"予約はいつ確定しますか？連絡はどう来ますか？","k":"確定・連絡・いつ決まる・電話来る","a":"作業日は担当より改めてご連絡のうえ確定いたします。お申し込みから3営業日以内にご連絡します（受付時間 平日10:00〜17:00）。"},{"id":"A05","c":"当日のこと","q":"雨の日でも作業しますか？","k":"雨・台風・天気・雪","a":"雨の日でも作業します。そのうえで、天気・渋滞・体調不良・職人の都合による日にち変更は、いつでも無料です。"},{"id":"B01","c":"準備のこと","q":"エアコンの下や周りは片づけておいた方がいいですか？","k":"片付け・片づけ・準備・動かす・家具","a":"エアコンの下に、畳2畳ほどの作業スペースを空けてください。動かせる家具・荷物・観葉植物、壁のポスターや写真は、到着前に移動をお願いします。ベッドやピアノなど動かせない物がある時は、写真を担当者にお送りください。"},{"id":"B02","c":"準備のこと","q":"電源や水道は使いますか？","k":"電源・コンセント・電気・水道・水・お風呂・ベランダ・トイレ 借りる・高圧洗浄機・音","a":"電源（コンセント）と水道をお借りします。部品の洗浄には、お風呂場か、水道のあるベランダ・ガレージを使います。台所のシンクや洗面台では洗いません。汚れた水を流すため、トイレもお借りします。高圧洗浄機も使います。音が大きいので、使う前にひと声おかけして配慮します。"},{"id":"B03","c":"準備のこと","q":"駐車場はどうすればいいですか？","k":"駐車場・駐車・車・コインパーキング","a":"駐車場がない場合は、近くのコインパーキングの実費を、別にいただきます。"},{"id":"B04","c":"準備のこと","q":"ペットがいても大丈夫ですか？","k":"ペット・犬・猫","a":"ペットがいても大丈夫です。予約フォームに書いていただいたペットのことは、担当者に伝わります。"},{"id":"B05","c":"準備のこと","q":"小さい子どもがいます。注意することは？","k":"子ども・子供・赤ちゃん","a":"小さいお子さまがいらっしゃっても大丈夫です。十分に配慮して作業します。作業中は脚立や洗剤を使うので、エアコンの近くに来ないよう見ていただけると安心です。"},{"id":"B06","c":"準備のこと","q":"エアコンの機種や型番を伝えた方がいいですか？","k":"型番・メーカー・機種・お掃除機能かどうか","a":"お申し込みの「メーカー名・型番」に書いていただくと、当日の準備がスムーズです。お掃除機能付きかどうかで料金が変わります。洗濯機・レンジフードは製造年も教えてください。"},{"id":"C01","c":"料金・お支払い","q":"私の料金はいくらですか？","k":"料金・金額・いくら・概算・見積","a":"これは自動計算の目安です。最終の金額・条件は、担当者からのご連絡でお伝えするものが優先されます。"},{"id":"C02","c":"料金・お支払い","q":"当日に追加料金がかかることはありますか？","k":"追加料金・追加・当日 高くなる・別料金","a":"汚れによる追加料金は、基本的にいただきません。ただし次の場合は例外です。（1）駐車場代は別です（実費）。（2）床からエアコンの下まで2.3m以上ある場合は、1台＋3,000円です。（3）お申し込みと違う機種・台数・特殊な作業が現場で分かった場合は、事前にご説明し、ご承諾をいただいてから作業します。"},{"id":"C03","c":"料金・お支払い","q":"お掃除機能付きだと料金は変わりますか？","k":"お掃除機能・自動お掃除・フィルター自動","a":"お掃除機能付きは1台10,000円（通常6,000円に4,000円の加算）です。当日にお掃除機能付きと分かった場合も同じ加算になります。"},{"id":"C04","c":"料金・お支払い","q":"支払いはいつ、どうやって？","k":"支払い・支払・払う・現金・カード・PayPay・振込","a":"お支払いは、作業が終わってからです。方法は、現金・クレジットカード・PayPay のうち、お申し込みで選んだ方法でご案内します。"},{"id":"C05","c":"料金・お支払い","q":"領収書はもらえますか？","k":"領収書・領収証・インボイス・請求書","a":"領収書が必要な方は、お申し込みの「ご質問」欄に宛名を書いてください。発行のしかたは、担当者からご案内します。"},{"id":"C06","c":"料金・お支払い","q":"2台目から安くなりますか？","k":"2台目・複数台・まとめて・割引","a":"エアコンは、2台目以降も1台目と同じ金額で、台数による割引はしていません。料金はすべて税込の総額です。"},{"id":"C07","c":"料金・お支払い","q":"3点セットは何が入っていますか？","k":"3点セット・セット・防カビ・室外機・ドレン","a":"丸ごとセットは、室外機洗浄・ナノソル除菌コート・ドレンホースの3つで1台7,000円です（別々だと9,000円）。おまとめセットは、室外機洗浄＋ナノソル除菌コートで1台5,000円です。"},{"id":"C08","c":"料金・お支払い","q":"クーポンや紹介コードは使えますか？","k":"クーポン・紹介コード・紹介・割引コード","a":"予約フォームに入れていただいたクーポンコード・紹介コードは、お店で確認して反映します。"},{"id":"D01","c":"キャンセル・変更","q":"キャンセル料はいくらですか？","k":"キャンセル・取消・やめたい","a":"キャンセル料は、前々日まで無料・前日50%・当日100%です。"},{"id":"D02","c":"キャンセル・変更","q":"日にちを変えたいときは？","k":"日程変更・日にち変更・変更したい・別の日","a":"天気・渋滞・体調不良・職人の都合による日にち変更は、いつでも無料です。それ以外の日にち変更は、キャンセルと同じ料金の決まりです（前々日まで無料・前日50%・当日100%）。変更のご連絡は、受付番号を添えてメールでお願いします。"},{"id":"D03","c":"キャンセル・変更","q":"台数やオプションをあとから増やせますか？","k":"台数 変更・追加したい・オプション 追加・増やす","a":"増やせるかどうかは、その日の担当者の前後の作業量によります。台数やオプションを変えたい時は、受付番号を添えてご連絡ください。変更後の内訳と総額をご説明し、ご了承いただいてから変更します。"},{"id":"E01","c":"保証・お手入れ","q":"保証はありますか？","k":"保証・保障・やり直し・不具合","a":"作業後7日（1週間）は保証します。作業した場所に、作業が原因の問題があった時は、無料でやり直しに伺います。"},{"id":"E02","c":"保証・お手入れ","q":"作業のあと、においや水漏れが気になったら？","k":"におい・臭い・水漏れ・動かない・効かない","a":"作業後1週間は保証期間です。作業が原因の問題があった時は、無料でやり直しに伺います。まずは受付番号を添えてご連絡ください。"},{"id":"E03","c":"保証・お手入れ","q":"どのくらいの頻度で掃除すればいいですか？","k":"頻度・何年・次はいつ・定期","a":"エアコンクリーニングは、2年に1回が目安です。ペットを飼っているお家は、毛やにおいがたまりやすいので1年に1回がベストです。お掃除機能付きでも、中の汚れは残ります。おすすめの時期は、春先と秋口です。"},{"id":"F01","c":"そのほか","q":"洗濯機やお風呂も頼めますか？","k":"洗濯機・お風呂・浴室・キッチン・換気扇・レンジフード","a":"はい。このWeb予約で、洗濯機・レンジフードも一緒にお申し込みいただけます。ほかのお掃除は、お申し込みの「ご質問」欄に書いていただければ、担当者からご案内します。"},{"id":"F03","c":"そのほか","q":"名前や住所はどこまで見られますか？","k":"個人情報・住所・電話番号 誰・プライバシー","a":"お名前・住所・電話・メールは、ご予約のご連絡と作業のためだけに使います。担当の職人には、作業に必要な範囲だけをお見せします。"},{"id":"F04","c":"そのほか","q":"天井埋め込み（天カセ）も対応していますか？","k":"天カセ・天井埋め込み・業務用・店舗","a":"はい、対応しています。天井埋め込み（天カセ）は1台20,400円（通常6,000円＋14,400円）です。対応できない地域があるので、担当者からご連絡します。"},{"id":"F06","c":"そのほか","q":"このチャットは人ですか？","k":"人ですか・AI・ロボット・誰が答えて","a":"この案内は、自動で答える案内係です。正式なご案内は担当者からの連絡が優先されます。ここにない質問は、受付番号を添えてメールでお送りください。"}];
+  const TIMES = ["9時〜12時", "12時〜15時", "15時〜18時", "左記以外で相談したい"];
+
+  // ===== 状態 =====
+  const S = { svc: [], normal: 0, osouji: 0, osoujiUnknown: false, tenkase: 0, coat: 0, outdoor: 0, drain: 0, high: 0, highUnknown: false,
+    tate: 0, drum: 0, kg8: 0, dryer: 0, pan: 0, beat: 0, heat: 0, hood: 0, pref: "" };
+  const log = document.getElementById("log");
+  let started = false, estEl = null, sending = false, done = false;
+
+  // ===== どこから来たか（紹介コード・広告）=====
+  const SRC = (() => {
+    const k = "acy_src", q = new URLSearchParams(location.search), now = Date.now();
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {}
+    if (o && now - o.at > 90 * 864e5) o = null;                 // 90日たったら忘れる
+    const ref = (q.get("ref") || q.get("r") || "").trim().replace(/[^\w\-]/g, "").slice(0, 30);
+    const pick = n => (q.get(n) || "").slice(0, 120);
+    const fresh = { utm_source: pick("utm_source"), utm_medium: pick("utm_medium"), utm_campaign: pick("utm_campaign"), utm_term: pick("utm_term"),
+      gclid: pick("gclid"), yclid: pick("yclid"), referrer: (document.referrer || "").slice(0, 200) };
+    if (!o) o = { ref: "", at: now };
+    if (ref) { o.ref = ref; o.at = now; }                         // 紹介リンクは、あとから踏んだものを優先
+    if (fresh.utm_source || fresh.gclid || fresh.yclid) Object.assign(o, fresh, { at: now });
+    else if (!o.referrer) o.referrer = fresh.referrer;
+    try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {}
+    return o;
+  })();
+
+  // ===== 小道具 =====
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const yen = n => n.toLocaleString("ja-JP");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const show = el => { const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 90 || r.top < 60) el.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  const acN = () => S.normal + S.osouji + S.tenkase;
+  const wmN = () => S.tate + S.drum;
+
+  async function say(html){
+    const m = document.createElement("div");
+    m.className = "msg";
+    m.innerHTML = '<div class="ava" aria-hidden="true">' + DOG + '</div><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>';
+    log.appendChild(m);
+    if (started) show(m);
+    await wait(started ? 450 : 0);
+    m.querySelector(".bub").innerHTML = html;
+    return m;
+  }
+  function me(t){
+    const m = document.createElement("div");
+    m.className = "msg me";
+    m.innerHTML = '<div class="bub"></div>';
+    m.querySelector(".bub").textContent = t;
+    log.appendChild(m);
+  }
+  function btnHTML(o){ return o.label + (o.yen ? '<span class="yen">' + o.yen + "</span>" : "") + (o.sub ? "<small>" + o.sub + "</small>" : ""); }
+  // 1つ選ぶ
+  function ask(list, cls){
+    return new Promise(res => {
+      const box = document.createElement("div");
+      box.className = "opts" + (cls ? " " + cls : "");
+      list.forEach(o => {
+        const b = document.createElement("button");
+        b.type = "button"; if (o.cls) b.className = o.cls;
+        b.innerHTML = btnHTML(o);
+        b.onclick = () => { started = true; box.remove(); me(o.say || o.label.replace(/<[^>]+>/g, "")); res(o.v); updBar(); };
+        box.appendChild(b);
+      });
+      log.appendChild(box); if (started) show(box);
+    });
+  }
+
+
+
+  // ===== 計算 =====
+  // 室外機・除菌コート・ドレンホースは、そろうとセット料金を自動で当てる（いちばん安い組み合わせ）
+  function sets(){
+    let o = S.outdoor, c = S.coat, d = S.drain;
+    const maru = Math.min(o, c, d); o -= maru; c -= maru; d -= maru;
+    const matome = Math.min(o, c); o -= matome; c -= matome;
+    return { maru, matome, o, c, d };
+  }
+  function calc(){
+    const L = [];
+    const add = (label, n, unit) => { if (n > 0) L.push({ label, n, unit, sum: n * unit }); };
+    add("エアコン 通常", S.normal, P.normal);
+    add("エアコン お掃除機能付き", S.osouji, P.osouji);
+    add("天カセ（業務用・埋め込み）", S.tenkase, P.tenkase);
+    const s = sets();
+    add("丸ごとセット（室外機＋除菌コート＋ドレンホース）", s.maru, P.maru);
+    add("おまとめセット（室外機＋除菌コート）", s.matome, P.matome);
+    add("室外機清掃", s.o, P.outdoor);
+    add("ナノソル除菌コート", s.c, P.coat);
+    add("ドレンホース", s.d, P.drain);
+    add("高所作業（2.3m以上）", S.high, P.high);
+    add("縦型洗濯機", S.tate, P.tate);
+    add("ドラム式洗濯機", S.drum, P.drum);
+    add("洗濯機 8kg以上", S.kg8, P.kg8);
+    add("洗濯機 乾燥機付き", S.dryer, P.dryer);
+    add("洗濯パン", S.pan, P.pan);
+    add("ビートウォッシュ", S.beat, P.beat);
+    add("ヒートポンプ", S.heat, P.heat);
+    add("レンジフード", S.hood, P.hood);
+    const total = L.reduce((a, x) => a + x.sum, 0);
+    const list = S.outdoor * P.outdoor + S.coat * P.coat + S.drain * P.drain;
+    const optNow = s.maru * P.maru + s.matome * P.matome + s.o * P.outdoor + s.c * P.coat + s.d * P.drain;
+    return { lines: L, total, setOff: list - optNow };
+  }
+  const rough = () => S.osoujiUnknown || S.highUnknown;
+  function summary(){ return calc().lines.map(x => x.label + "×" + x.n).join("・"); }
+
+  // ===== 下の帯 =====
+  const bar = document.getElementById("bar"), barSum = document.getElementById("barSum");
+  function updBar(){
+    const c = calc();
+    bar.classList.toggle("on", c.total > 0 && !done);
+    barSum.textContent = yen(c.total) + "円" + (rough() ? "〜" : "");
+  }
+  document.getElementById("barGo").onclick = () => { const t = estEl || log.lastElementChild; if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); };
+
+  // ===== 会話 =====
+  async function run(){
+    await say("<p>ご覧いただきありがとうございます！案内係のゴールデンレトリバー、<b>" + DOG_NAME + "</b>です🐾</p><p>エアコン・洗濯機・レンジフードのクリーニングの<b>ご予約</b>でよろしいですか？</p>");
+    const yes = await ask([{ v: true, label: "はい", cls: "main" }, { v: false, label: "いいえ" }]);
+    if (yes) {
+      await say("<p>お手数をおかけしますが、<b>ご予約フォーム</b>へのご入力をお願いできますでしょうか？</p>");
+      await ask([{ v: 1, label: "ご予約フォームへ進む", cls: "main wide" }]);
+      return book();
+    }
+    await say("<p>ごゆっくりメニューをご覧ください。「これを予約」を押すと、そのままご予約フォームに進めます。</p>");
+    const MENU = [
+      ["normal", "エアコンクリーニング", "壁掛け・通常タイプ", P.normal],
+      ["osouji", "エアコンクリーニング", "お掃除機能付き", P.osouji],
+      ["tenkase", "エアコンクリーニング", "天井埋め込み（天カセ・業務用）", P.tenkase],
+      ["tate", "洗濯機クリーニング", "縦型", P.tate],
+      ["drum", "洗濯機クリーニング", "ドラム式", P.drum],
+      ["hood", "レンジフードクリーニング", "換気扇", P.hood]
+    ];
+    // オプション（ご予約フォームで台数分まで足せる）：LPの料金表と同じもの全部
+    const OPT = {
+      "エアコンクリーニング": [
+        ["室外機清掃", P.outdoor], ["ナノソル除菌コート", P.coat], ["ドレンホース", P.drain],
+        ["おまとめセット（室外機＋除菌コート）", P.matome], ["丸ごとセット（室外機＋除菌コート＋ドレンホース）", P.maru],
+        ["高所（床から2.3m以上）", P.high]
+      ],
+      "洗濯機クリーニング": [
+        ["8kg以上", P.kg8], ["乾燥機付き", P.dryer], ["洗濯パン", P.pan], ["ビートウォッシュ", P.beat], ["ヒートポンプ", P.heat]
+      ]
+    };
+    let mh = '<p class="mt">メニュー（全部）</p>';
+    [...new Set(MENU.map(x => x[1]))].forEach(g => {
+      mh += '<p class="mg">' + g + '</p><div class="menu">';
+      MENU.forEach((x, i) => { if (x[1] === g) mh += '<div class="mi"><div><b>' + x[2] + '</b><span class="yen">' + yen(x[3]) + '円<small>/台（税込）</small></span></div><button type="button" data-i="' + i + '">これを予約</button></div>'; });
+      mh += "</div>";
+      if (OPT[g]) mh += '<div class="mo"><small>オプション（1台ごとに追加・ご予約フォームで選べます）</small>' + OPT[g].map(o => '<div><span>' + o[0] + "</span><b>＋" + yen(o[1]) + "円</b></div>").join("") + "</div>";
+    });
+    const m = await say(mh + '<p class="s">出張費0円・すべて税込・駐車場代は別です。</p>');
+    m.querySelectorAll(".menu button").forEach(btn => { btn.onclick = () => {
+      if (estEl) return;
+      const x = MENU[+btn.dataset.i]; S[x[0]] = 1; started = true;
+      m.querySelectorAll(".menu button").forEach(z => { z.disabled = true; });
+      me(x[1] + "（" + x[2] + "）を予約"); book();
+    }; });
+  }
+
+  // ===== 概算の枠：その場で＋−して直せる =====
+  function rows(){
+    const R = [], ac = true, wm = true, hd = true;
+    const r = (g, key, label, unit, max, sub) => R.push({ g, key, label, unit, max, sub });
+    if (ac) {
+      r("エアコン", "normal", "通常タイプ", "6,000円", 20);
+      r("エアコン", "osouji", S.osoujiUnknown ? "お掃除機能付き（確認中）" : "お掃除機能付き", "10,000円", 20);
+      r("エアコン", "tenkase", "天カセ（業務用・埋め込み）", "20,400円", 20);
+      {
+        r("エアコンのオプション（台数分まで）", "outdoor", "室外機清掃", "＋4,000円", acN(), 1);
+        r("エアコンのオプション（台数分まで）", "coat", "ナノソル除菌コート", "＋2,500円", acN(), 1);
+        r("エアコンのオプション（台数分まで）", "drain", "ドレンホース", "＋2,500円", acN(), 1);
+        r("エアコンのオプション（台数分まで）", "high", "高所（床から2.3m以上）", "＋3,000円", acN(), 1);
+      }
+    }
+    if (wm) {
+      r("洗濯機", "tate", "縦型", "10,000円", 3);
+      r("洗濯機", "drum", "ドラム式", "22,000円", 3);
+      {
+        r("洗濯機のオプション（台数分まで）", "kg8", "8kg以上", "＋2,000円", wmN(), 1);
+        r("洗濯機のオプション（台数分まで）", "dryer", "乾燥機付き", "＋2,000円", wmN(), 1);
+        r("洗濯機のオプション（台数分まで）", "pan", "洗濯パン", "＋2,500円", wmN(), 1);
+        r("洗濯機のオプション（台数分まで）", "beat", "ビートウォッシュ", "＋2,500円", wmN(), 1);
+        r("洗濯機のオプション（台数分まで）", "heat", "ヒートポンプ", "＋2,500円", wmN(), 1);
+      }
+    }
+    if (hd) r("レンジフード", "hood", "レンジフード", "10,000円", 3);
+    return R;
+  }
+  function clampOpts(){
+    const a = acN(), w = wmN();
+    ["outdoor", "coat", "drain", "high"].forEach(k => { S[k] = Math.min(S[k], a); });
+    ["kg8", "dryer", "pan", "beat", "heat"].forEach(k => { S[k] = Math.min(S[k], w); });
+  }
+  function renderEst(){
+    if (!estEl) return;
+    const c = calc(), R = rows();
+    let h = '', g = "";
+    R.forEach((r, i) => {
+      if (r.g !== g) { g = r.g; h += '<span class="eg">' + g + "</span>" + (r.key === "outdoor" ? '<small class="eh">室外機＋除菌コートで<b>おまとめセット5,000円</b>、ドレンホースも足すと<b>丸ごとセット7,000円</b>に自動でなります</small>' : ""); }
+      const v = S[r.key];
+      h += '<div class="erow' + (r.sub ? " sub" : "") + '"><div class="el"><b>' + r.label + "</b><small>1" + (r.key === "drain" ? "本" : "台") + " " + r.unit + "</small></div>" +
+        '<div class="es"><button type="button" data-i="' + i + '" data-d="-1"' + (v <= 0 ? " disabled" : "") + ' aria-label="' + r.label + 'をへらす">−</button><output>' + v + '</output><button type="button" data-i="' + i + '" data-d="1"' + (v >= r.max ? " disabled" : "") + ' aria-label="' + r.label + 'をふやす">＋</button></div></div>';
+    });
+    const s = sets();
+    if (s.maru || s.matome) h += '<div class="eoff">セット料金でお得 −' + yen(c.setOff) + "円（" + [s.maru ? "丸ごとセット×" + s.maru : "", s.matome ? "おまとめセット×" + s.matome : ""].filter(Boolean).join("・") + "）</div>";
+    h += '<div class="sumt">概算金額</div>' + (c.total ? '<div class="sum">' + yen(c.total) + "<small>円（税込・駐車場代別）" + (rough() ? "〜" : "") + "</small></div>" : '<div class="sum" style="font-size:20px">＋を押してメニューを選んでください</div>');
+    const note = [];
+    if (S.osoujiUnknown) note.push("お掃除機能付きだった場合は、1台につき＋4,000円になります（作業前にご説明します）");
+    if (S.highUnknown) note.push("床から2.3m以上の場合は、1台につき＋3,000円です");
+    if (S.tenkase) note.push("天カセは対応できる地域が限られます。確認してご連絡します");
+    note.push("出張費は無料です（対応地域）。駐車場代はお客様のご負担です");
+    note.push("汚れによる追加料金は基本的にかかりません");
+    h += "<ul>" + note.map(t => "<li>" + t + "</li>").join("") + "</ul>";
+    if (acN()) h += '<details class="ng"><summary>対応できないエアコン（ご確認ください）</summary><ul><li>富士通 ノクリア AS-Xシリーズ</li><li>三菱 霧ヶ峰アドバンス FZシリーズ</li><li>シャープ エアレストシリーズ</li><li>シャープ AY-Zシリーズ（AY-Z〜SDのみ対応可）</li><li>窓エアコン・壁埋め込みエアコン</li><li>業務用壁掛けエアコン（幅90cm以上）</li></ul><p class="s" style="margin:0">お掃除機能付きは、本体の上下左右に10cm以上のすき間が必要です。土壁・漆喰・無垢材の壁は、基本的にお断りしています。</p></details>';
+    estEl.innerHTML = h;
+    estEl.querySelectorAll(".es button").forEach(b => {
+      b.onclick = () => { const r = R[+b.dataset.i]; S[r.key] = Math.max(0, Math.min(r.max, S[r.key] + (+b.dataset.d))); if (r.key === "osouji") S.osoujiUnknown = false; if (r.key === "high") S.highUnknown = false; clampOpts(); renderEst(); updBar(); };
+    });
+  }
+
+
+
+  // ===== 申込み =====
+  const jday = n => { const d = new Date(Date.now() + 9 * 3600e3 + n * 864e5); return d.toISOString().slice(0, 10); };   // 日本時間の日付
+  const DMIN = jday(3), DMAX = jday(120);
+  const RID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "r" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const chips = (n, list) => '<div class="chips" role="radiogroup">' + list.map(v => '<label><input type="radio" name="' + n + '" value="' + v + '"><span>' + v + "</span></label>").join("") + "</div>";
+  const dt = i => '<div class="dt"><b>第' + i + '希望</b><span class="req">必須</span>' + '<input type="date" name="date' + i + '" min="' + DMIN + '" max="' + DMAX + '" aria-label="第' + i + '希望の日">' + chips("time" + i, TIMES) + "</div>";
+
+  async function book(){
+    const f = document.createElement("form");
+    f.className = "ask"; f.noValidate = true; f.setAttribute("autocomplete", "on");
+    const fromAd = SRC.gclid ? "Googleの広告" : SRC.yclid ? "Yahoo!の広告" : SRC.utm_source ? "その他の広告" : "";
+    f.innerHTML =
+      '<h2 class="ft">ご予約フォーム</h2><p class="s">メニューの数を選ぶと概算が出ます。送信後、3営業日以内に担当者からご連絡して日程を確定します。</p>' +
+      '<h3 class="fh">1. メニューと台数を選ぶ</h3><div class="est"></div>' +
+      '<h3 class="fh">2. ご予約情報を入力する</h3>' +
+      '<label>お名前<span class="req">必須</span><input name="name" autocomplete="name" placeholder="例）山田 花子"></label>' +
+      '<label>フリガナ<span class="req">必須</span><input name="kana" placeholder="例）ヤマダ ハナコ"></label>' +
+      '<label>電話番号<span class="req">必須</span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="例）090-1234-5678"></label>' +
+      '<label>メールアドレス<span class="req">必須</span><input name="email" type="email" inputmode="email" autocomplete="email" placeholder="例）hanako@example.com"></label>' +
+      '<label>都道府県<span class="req">必須</span><select name="pref"><option value="">選んでください</option>' + AREAS.map(a => "<option>" + a + "</option>").join("") + '<option>その他</option></select><small>対応地域は市町村ごとに決まっています。ご住所を見て確認します</small></label>' +
+      '<label>郵便番号<span class="opt">住所が自動で入ります</span><input name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="例）530-0001"></label>' +
+      '<label>ご住所<span class="req">必須</span><input name="address" autocomplete="street-address" placeholder="例）大阪市北区〇〇1-2-3 〇〇マンション101"></label>' +
+      '<div class="fq">作業のご希望日<small>第3希望まで必ず入れてください。日程が決まりやすくなります</small>' + dt(1) + dt(2) + dt(3) + '</div>' +
+      '<label>メーカー名・型番<span class="opt">分かれば</span><textarea name="model" rows="2" placeholder="例）ダイキン AN22XXX／洗濯機はパナソニック NA-XXX 2020年製"></textarea></label>' +
+      '<div class="fq">駐車場<span class="req">必須</span>' + chips("parking", ["あり", "なし"]) + "</div>" +
+      '<div class="fq">ペット<span class="req">必須</span>' + chips("pet", ["いない", "いる"]) + '<input name="petN" hidden placeholder="例）犬1匹・猫2匹"></div>' +
+      '<div class="fq">お支払い方法<span class="req">必須</span>' + chips("pay", ["現金", "クレジットカード", "PayPay"]) + "</div>" +
+      '<div class="fq">当店を知ったきっかけ' + chips("how", ["Googleで検索", "Googleの広告", "Yahoo!の広告", "その他の広告", "Googleマップ", "AI検索（ChatGPTなど）", "YouTube", "Instagram", "TikTok", "X（旧Twitter）", "Facebook", "LINE", "ご紹介", "ポータルサイト", "チラシ", "車・看板を見て", "その他"]) + '<input name="howOther" hidden placeholder="きっかけを教えてください"></div>' +
+      '<div class="fq">当店のご利用' + chips("times", ["初めて", "2回目以上"]) + '<div class="prev" hidden><small>前回はどこから予約しましたか？</small>' + chips("prev", ["ユアマイスター", "くらしのマーケット", "ミツモア", "おうちにプロ", "その他"]) + "</div></div>" +
+      '<label>紹介コード・クーポンコード<span class="opt">お持ちの方</span><input name="code" autocomplete="off" placeholder="例）ACY001">' + (SRC.ref ? '<span class="refok">ご紹介リンクからのお申し込みです</span>' : "") + "</label>" +
+      '<label>汚れが気になるところ・ご質問<span class="opt">なくてOK</span><textarea name="note" rows="3" placeholder="例）においが気になる／在宅は午後から"></textarea></label>' +
+      '<input name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">' +
+      '<label class="chk"><input type="checkbox" name="nl" value="1"><span>このメールアドレスで<b>お知らせ配信</b>を受け取る<small>お手入れどきのご案内などをお送りします。いつでも止められます。</small></span></label>' +
+      '<label class="chk"><input type="checkbox" name="agree" value="1"><span>' + (PRIVACY_URL ? '<a href="' + esc(PRIVACY_URL) + '" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>' : "利用規約・プライバシーポリシー") + "を読み、同意します<span class=\"req\">必須</span></span></label>" +
+      '<p class="err" role="alert"></p><button type="submit" class="go">この内容で申し込む</button>' +
+      '<p class="fine">いただいた内容は、ご予約のご連絡とお知らせ配信（希望された方のみ）にだけ使います。</p>';
+    log.appendChild(f); show(f);
+    estEl = f.querySelector(".est"); renderEst(); updBar();
+    const E = f.elements;
+    if (SRC.ref) { E.code.value = SRC.ref; f.querySelector('input[name="how"][value="ご紹介"]').checked = true; }
+    else if (fromAd) f.querySelector('input[name="how"][value="' + fromAd + '"]').checked = true;
+    f.addEventListener("change", e => {
+      const n = e.target.name;
+      if (n === "pet") E.petN.hidden = e.target.value !== "いる";
+      if (n === "how") E.howOther.hidden = e.target.value !== "その他";
+      if (n === "times") f.querySelector(".prev").hidden = e.target.value !== "2回目以上";
+    });
+    zipUI(f);
+    f.addEventListener("submit", e => { e.preventDefault(); send(f); });
+  }
+
+  // 郵便番号から住所の頭を入れる（zipcloud）
+  function zipUI(f){
+    const z = f.elements.zip, ad = f.elements.address; let last = "", auto = "";
+    const z7 = v => String(v || "").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[^0-9]/g, "");
+    function check(){
+      const d = z7(z.value);
+      if (d.length !== 7 || d === last) return;
+      last = d;
+      const free = () => { const a = ad.value.trim(); return !a || a === auto; };
+      if (!free()) return;
+      const cb = "acyz" + Date.now(), sc = document.createElement("script");
+      window[cb] = r => { try { const x = r && r.results && r.results[0]; if (x && free()) { auto = x.address1 + x.address2 + x.address3; ad.value = auto; } } catch (e) {} delete window[cb]; sc.remove(); };
+      sc.src = "https://zipcloud.ibsnet.co.jp/api/search?zipcode=" + d + "&callback=" + cb;
+      sc.onerror = () => { delete window[cb]; sc.remove(); };
+      document.head.appendChild(sc);
+    }
+    z.addEventListener("input", check); z.addEventListener("blur", check);
+  }
+
+  function val(f, n){
+    const r = f.querySelector('input[name="' + n + '"]:checked');
+    if (r) return r.value;
+    const e = f.elements[n];
+    return e && e.type !== "radio" && e.type !== "checkbox" && !(e instanceof RadioNodeList) ? String(e.value || "").trim() : "";
+  }
+  function flash(el){ if (!el) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+
+  async function send(f){
+    if (sending || done) return;
+    const E = f.elements, g = n => val(f, n), err = f.querySelector(".err");
+    const inR = d => d >= DMIN && d <= DMAX;
+    const zip = g("zip").replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[－ー‐−]/g, "-");
+    const checks = [
+      [!g("name"), "お名前を入れてください。", E.name],
+      [!g("kana"), "フリガナを入れてください。", E.kana],
+      [g("tel").replace(/[^0-9０-９]/g, "").length < 10, "電話番号をご確認ください。", E.tel],
+      [!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("email")), "メールアドレスをご確認ください。", E.email],
+      [!!zip && !/^\d{3}-?\d{4}$/.test(zip), "郵便番号は7桁の数字でお願いします。", E.zip],
+      [!g("pref"), "都道府県を選んでください。", E.pref],
+      [!g("address"), "ご住所を入れてください。", E.address],
+      [!g("date1"), "第1希望の日を選んでください。", E.date1],
+      [!!g("date1") && !inR(g("date1")), "ご希望の日は " + DMIN.slice(5).replace("-", "/") + " 以降でお選びください。", E.date1],
+      [!g("time1"), "第1希望の時間を選んでください。", f.querySelector(".dt")],
+      [!g("date2"), "第2希望の日を選んでください。", f.querySelectorAll(".dt")[1]],
+      [!g("time2"), "第2希望の時間を選んでください。", f.querySelectorAll(".dt")[1]],
+      [!g("date3"), "第3希望の日を選んでください。", f.querySelectorAll(".dt")[2]],
+      [!g("time3"), "第3希望の時間を選んでください。", f.querySelectorAll(".dt")[2]],
+      [[2, 3].some(i => g("date" + i) && !inR(g("date" + i))), "候補日は選べる範囲の日付でお願いします。", f.querySelectorAll(".dt")[[2, 3].find(i => g("date" + i) && !inR(g("date" + i))) - 1]],
+      [new Set([1, 2, 3].map(i => g("date" + i) + " " + g("time" + i))).size < 3, "第1〜第3希望は、別の日か別の時間でお願いします。", f.querySelectorAll(".dt")[1]],
+      [!g("parking"), "駐車場について選んでください。", f.querySelector('[name="parking"]').closest(".fq")],
+      [!g("pet"), "ペットについて選んでください。", f.querySelector('[name="pet"]').closest(".fq")],
+      [!g("pay"), "お支払い方法を選んでください。", f.querySelector('[name="pay"]').closest(".fq")],
+      [!E.agree.checked, "利用規約・プライバシーポリシーへの同意にチェックを入れてください。", E.agree.closest("label")],
+      [calc().total <= 0, "メニューが選ばれていません。「1. メニューと台数を選ぶ」で＋を押してください。", estEl]
+    ];
+    const bad = checks.find(c => c[0]);
+    err.textContent = bad ? bad[1] : "";
+    if (bad) { flash(bad[2]); return; }
+
+    const c = calc();
+    const code = g("code").replace(/[^\w\-]/g, "").slice(0, 30);
+    const data = {
+      requestId: RID, website: g("website"),
+      name: g("name"), kana: g("kana"), tel: g("tel"), email: g("email"), zip, address: g("address"), pref: g("pref"),
+      wishes: [1, 2, 3].map(i => ({ date: g("date" + i), time: g("time" + i) })).filter(w => w.date),
+      model: g("model"), parking: g("parking"), pet: g("pet") + (g("pet") === "いる" && g("petN") ? "（" + g("petN") + "）" : ""),
+      pay: g("pay"), how: g("how") + (g("how") === "その他" && g("howOther") ? "：" + g("howOther") : ""), times: g("times"), prev: g("times") === "2回目以上" ? g("prev") : "",
+      code, refUrl: SRC.ref || "", note: g("note"), newsletter: !!E.nl.checked,
+      counts: Object.fromEntries(Object.keys(P).filter(k => k in S).map(k => [k, S[k]])),
+      flags: { osoujiUnknown: S.osoujiUnknown, highUnknown: S.highUnknown },
+      clientTotal: c.total, summary: summary(),
+      src: { utm_source: SRC.utm_source || "", utm_medium: SRC.utm_medium || "", utm_campaign: SRC.utm_campaign || "", utm_term: SRC.utm_term || "", gclid: SRC.gclid || "", yclid: SRC.yclid || "", referrer: SRC.referrer || "" },
+      page: location.href.split("#")[0].slice(0, 300)
+    };
+    const go = f.querySelector(".go");
+    sending = true; go.disabled = true; go.textContent = "送信しています…";
+    let res = null;
+    if (GAS_URL) {
+      try { res = await (await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) })).json(); } catch (e) { res = null; }
+    } else {
+      await wait(600); res = { ok: true, receiptNo: "見本-" + DMIN.replace(/-/g, "").slice(2) + "-001", demo: true };
+    }
+    sending = false;
+    if (res && res.ok) {
+      done = true;
+      f.querySelectorAll("input,select,textarea,button").forEach(x => { x.disabled = true; });
+      go.textContent = "送信しました";
+      me("この内容で申し込みます");
+      const m = await say("<p><b>" + esc(data.name) + "さま、お申し込みありがとうございます！</b></p>" +
+        (res.receiptNo ? '<p class="rno">受付番号：<b>' + esc(res.receiptNo) + "</b></p>" : "") +
+        "<p>料金の目安：<b>" + yen(c.total) + "円（税込）" + (rough() ? "〜" : "") + "</b></p>" +
+        "<p>内容を確認して、<b>3営業日以内</b>に担当者からご連絡します（受付時間 平日10:00〜17:00）。</p>" +
+        (res.demo ? '<p class="demo">これは見本です。まだどこにも送信されていません。</p>' : ""));
+      show(m); updBar();
+      afterFaq();
+      return;
+    }
+    go.disabled = false; go.textContent = "この内容で申し込む";
+    if (res && res.error) { err.textContent = "⚠ " + res.error; return; }
+    // 送れなかったとき：メールで送れるようにする
+    const body = "【Web予約（送信できなかった分）】\nお名前：" + data.name + "（" + data.kana + "）\n電話：" + data.tel + "\nメール：" + data.email +
+      "\n住所：" + (zip ? "〒" + zip + " " : "") + data.address + "\n希望日：" + data.wishes.map(w => w.date + " " + w.time).join("／") +
+      "\n内容：" + data.summary + "\n目安：" + yen(c.total) + "円\n紹介コード：" + (code || data.refUrl || "なし");
+    err.innerHTML = "通信がうまくいきませんでした。もう一度押すか、<a href=\"mailto:" + MAIL_TO + "?subject=" + encodeURIComponent("Web予約") + "&body=" + encodeURIComponent(body) + "\">メールで送る</a>（" + MAIL_TO + "）でお送りください。";
+  }
+
+  // ===== 予約のあと：よくある質問（ボタンで選ぶ＋ことばで探す）=====
+  async function afterFaq(){
+    const CATS = [...new Set(FAQ.map(x => x.c))], asked = new Set();
+    await wait(700);
+    await say("<p>当日までに気になることはありますか？よく聞かれる質問から選べます🐾</p>");
+    while (true) {
+      const box = document.createElement("form");
+      box.className = "faqs";
+      box.innerHTML = '<input name="q" placeholder="ことばで探す（例：駐車場）" aria-label="質問をことばで探す"><button>探す</button>';
+      const typed = new Promise(res => { box.onsubmit = e => { e.preventDefault(); const t = box.q.value.trim(); if (t) res({ t }); }; });
+      const picked = ask(CATS.map(c => ({ v: { c }, label: c })).concat([{ v: { end: 1 }, label: "大丈夫、ありがとう", cls: "wide" }]));
+      log.appendChild(box);
+      const r = await Promise.race([typed, picked]);
+      box.remove();
+      let list;
+      if (r.end) { await say("<p>ご予約ありがとうございました！当日、お会いできるのを楽しみにしています🐾</p>"); return; }
+      if (r.t) {
+        const opts = log.querySelector(".opts:last-of-type"); if (opts) opts.remove();
+        me(r.t);
+        const w = r.t.replace(/[？?！!。、\s]/g, "");
+        const sc = x => { const h = x.q + "・" + x.k; let n = 0; for (let i = 0; i + 1 < w.length; i++) if (h.includes(w.slice(i, i + 2))) n++; return n; };
+        list = FAQ.map(x => [x, sc(x)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+        if (!list.length) { await say("<p>ごめんなさい、その質問の答えはご用意していませんでした。受付番号を添えて <b>" + MAIL_TO + "</b> へメールでお送りいただければ、担当者からお答えします。</p>"); continue; }
+        await say("<p>この中にありますか？</p>");
+      } else {
+        list = FAQ.filter(x => x.c === r.c);
+        await say("<p>「" + r.c + "」の質問です。</p>");
+      }
+      const q = await ask(list.map(x => ({ v: x, label: x.q, cls: "wide" })).concat([{ v: null, label: "ほかの質問を見る", cls: "wide" }]));
+      if (!q) continue;
+      asked.add(q.id);
+      await say("<p>" + esc(q.a) + "</p>");
+      await wait(400);
+      await say("<p>ほかに気になることはありますか？</p>");
+    }
+  }
+
+  run();
+}
+</script>
+</body>
+</html>
