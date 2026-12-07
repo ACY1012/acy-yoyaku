@@ -210,14 +210,103 @@ input,select,textarea,button{font-family:inherit;font-size:16px}
 </div>
 </section>
 
-<section id="apply" style="background:#F5F7FA">
-<div style="max-width:760px;margin:0 auto;padding:56px 16px 72px;text-align:center">
-<div style="background:#13125E;color:#FFFFFF;padding:18px 16px;border:3px double #FFFFFF;outline:2px solid #13125E;margin-bottom:20px"><h2 style="margin:0;font-size:24px;font-weight:700">研修のお申し込み</h2></div>
-<p style="margin:0 0 8px;font-size:16px;line-height:1.8">ボタンを押すだけ。研修料がその場で分かる<br><b style="color:#13125E">かんたんWeb申込</b>からお申し込みください。</p>
-<p style="margin:0 0 24px;font-size:14px;color:#4A5560">送信後、3営業日以内に担当者よりご連絡させていただきます。</p>
-<a href="./kenshu-yoyaku.html" style="display:block;max-width:480px;margin:0 auto;text-decoration:none;background:#F47E00;color:#FFFFFF;font-size:20px;font-weight:900;padding:20px 16px;border-radius:999px;box-shadow:0 3px 0 #C46200">今すぐ申し込む</a>
+<section id="apply" style="background:#FFFFFF">
+<div style="max-width:960px;margin:0 auto;padding:56px 16px 72px">
+<div style="background:#13125E;color:#FFFFFF;text-align:center;padding:18px 16px;border:3px double #FFFFFF;outline:2px solid #13125E;margin-bottom:28px"><h2 style="margin:0;font-size:26px;font-weight:700">お申し込みフォーム</h2></div>
+<div style="max-width:700px;margin:0 auto">
+<p style="margin:0 0 8px;font-size:14px;line-height:1.8">下記の項目にご記入いただき、送信ボタンを押してください。<br>メールが届いてから3営業日以内に、担当者よりご連絡させていただきます。</p>
+<p style="margin:0 0 28px;font-size:14px">質問に答えるだけの<a href="./kenshu-yoyaku.html" style="font-weight:700">かんたんWeb申込はこちら</a></p>
+<form id="kf" novalidate>
+<div class="kf-row2"><label class="kf">お名前（姓）<i>必須</i><input name="姓" placeholder="山田" required></label><label class="kf">お名前（名）<i>必須</i><input name="名" placeholder="太郎" required></label></div>
+<div class="kf-row2"><label class="kf">フリガナ（セイ）<i>必須</i><input name="セイ" placeholder="ヤマダ" required></label><label class="kf">フリガナ（メイ）<i>必須</i><input name="メイ" placeholder="タロウ" required></label></div>
+<label class="kf">郵便番号<i>必須</i><input name="郵便番号" id="kfzip" placeholder="123-4567" inputmode="numeric" required style="max-width:240px"></label>
+<label class="kf">研修場所の住所<i>必須</i><input name="住所" id="kfaddr" required></label>
+<label class="kf">お電話番号<i>必須</i><input name="電話番号" type="tel" placeholder="080-0000-0000" required style="max-width:280px"></label>
+<label class="kf">メールアドレス<i>必須</i><input name="メールアドレス" type="email" placeholder="xxxx@example.com" required></label>
+<label class="kfc"><input type="checkbox" name="お知らせ配信" value="希望する" checked> 送信したメールアドレスでお知らせ配信に登録する</label>
+
+<div class="kf-h">受講したいメニュー<i>必須</i><span>（受講人数を選んでください）</span></div>
+<div id="kfmenus"></div>
+<div style="background:#FFF9C4;padding:14px 16px;margin:4px 0 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px"><b style="font-size:14px">研修料の目安（税込）</b><span><b id="kftotal" style="font-size:24px;color:#D9480F">0</b> 円 <small id="kfsub" style="color:#4A5560"></small></span></div>
+<p class="kf-note">通常＋お掃除機能付きエアコンで「エアコン開業パック」88,000円、全6メニューで「フルコース」264,000円。2人目は各メニュー料金の50%です。</p>
+
+<label class="kf">受講される方<i>必須</i><select name="受講者区分" required><option value="">選択してください</option><option>これから開業する</option><option>清掃・便利屋業者のスタッフ</option><option>副業・スキルアップ</option><option>その他</option></select></label>
+<label class="kf">クリーニングのご経験<i>必須</i><select name="経験" required><option value="">選択してください</option><option>未経験</option><option>1年未満</option><option>1年以上</option></select></label>
+<label class="kf">研修の現場<i>必須</i><select name="研修の現場" required><option value="">選択してください</option><option>お客様のご自宅</option><option>お客様のご知人・ご友人・ご親戚のお宅</option><option>未定・相談したい</option></select></label>
+<label class="kf">研修に使う機器のメーカー名・型番・製造年<input name="機器" placeholder="例）ダイキン AN22XXX 2020年製"></label>
+<p class="kf-note">製造から10年以上経過した機器は保証の対象外です。ドラム式洗濯機は機種により槽が外せない場合があります。</p>
+
+<div id="kfdates"></div>
+
+<div class="kf-h">駐車場の有無をお選びください<i>必須</i></div>
+<div class="kf-opts"><label><input type="radio" name="駐車場" value="あり" required> あり</label><label><input type="radio" name="駐車場" value="なし"> なし</label></div>
+<div class="kf-h">支払方法をお選びください<i>必須</i></div>
+<div class="kf-opts"><label><input type="radio" name="支払方法" value="現金" required> 現金</label><label><input type="radio" name="支払方法" value="クレジットカード"> クレジットカード</label><label><input type="radio" name="支払方法" value="PayPay"> PayPay</label><label><input type="radio" name="支払方法" value="銀行振込"> 銀行振込</label></div>
+<div class="kf-h">研修はどこで知りましたか？</div>
+<div class="kf-opts"><label><input type="checkbox" name="きっかけ" value="ご紹介"> ご紹介</label><label><input type="checkbox" name="きっかけ" value="ネット検索"> ネット検索</label><label><input type="checkbox" name="きっかけ" value="Instagram"> Instagram</label><label><input type="checkbox" name="きっかけ" value="クリーニングを利用して"> クリーニングを利用して</label><label><input type="checkbox" name="きっかけ" value="その他"> その他</label></div>
+<label class="kf">クーポンコードをご利用の場合はご入力ください<input name="クーポンコード"></label>
+<label class="kf">ご質問・ご要望があればご記入ください<textarea name="質問" rows="4"></textarea></label>
+<label class="kfc" style="margin-top:20px"><input type="checkbox" id="kfagree"> 利用規約・プライバシーポリシーを読み、同意します <i>必須</i></label>
+<p id="kferr" style="color:#B91C1C;font-weight:700;font-size:14px" hidden></p>
+<button type="submit" id="kfbtn" style="display:block;width:100%;max-width:420px;margin:24px auto 8px;background:#F47E00;color:#FFFFFF;border:none;padding:18px;font-size:18px;font-weight:700;cursor:pointer">送信</button>
+<p style="margin:0;text-align:center;font-size:12px">利用規約・プライバシーポリシーをお読みの上、同意して送信して下さい。</p>
+</form>
+<div id="kfdone" hidden style="border:2px solid #13125E;padding:32px;text-align:center"><div style="font-size:22px;font-weight:700;color:#13125E;margin-bottom:8px">お申し込みを受け付けました</div><p id="kfdonetext" style="margin:0;line-height:1.8"></p><p style="margin:8px 0 0">3営業日以内に、担当者よりご連絡させていただきます。</p></div>
 </div>
+</div>
+<style>
+#kf .kf{display:block;font-weight:700;font-size:13px;margin:18px 0 0}
+#kf i{font-style:normal;background:#D62F2F;color:#fff;font-size:10px;padding:1px 4px;border-radius:2px;margin-left:4px;vertical-align:1px}
+#kf .kf input,#kf .kf select,#kf .kf textarea{display:block;width:100%;margin-top:4px;padding:8px;font-size:16px;border:none;border-bottom:1px solid #B8C2CC;background:transparent;font-family:inherit}
+#kf .kf textarea,#kf .kf select{border:1px solid #B8C2CC;background:#fff}
+#kf .kf-row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:24px}
+#kf .kfc{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px;font-weight:700}
+#kf .kf-h{font-weight:700;font-size:13px;margin:20px 0 6px}
+#kf .kf-h span{font-weight:400;color:#4A5560}
+#kf .kf-opts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+#kf .kf-opts label{display:flex;gap:4px;align-items:center;min-height:32px}
+#kf .kf-note{font-size:12px;color:#4A5560;margin:6px 0 0;line-height:1.7}
+#kf .kf-menu{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed #D5DCE4;padding:8px 0;font-size:14px}
+#kf .kf-menu select{padding:6px;font-size:15px;border:1px solid #B8C2CC;background:#fff}
+#kf input[type=date]{padding:8px;font-size:16px;border:1px solid #B8C2CC}
+</style>
+<script>
+(function(){
+const TO='acy.t.m.1012@gmail.com',URL='https://formsubmit.co/ajax/'+TO;
+const M=[['通常エアコン',33000,3],['お掃除機能付きエアコン',66000,6],['ドラム式洗濯機',77000,9],['縦型洗濯機（乾燥機能付き）',55000,5],['縦型洗濯機',33000,3],['レンジフード',33000,3]];
+const f=document.getElementById('kf'),yen=n=>n.toLocaleString('ja-JP');
+document.getElementById('kfmenus').innerHTML=M.map((m,i)=>`<div class="kf-menu"><span><b>${m[0]}</b><br><small>1人目 ${yen(m[1])}円／${m[2]}時間</small></span><select data-i="${i}" aria-label="${m[0]}の受講人数"><option value="0">なし</option><option value="1">1名</option><option value="2">2名</option></select></div>`).join('');
+const T=['9時〜12時','12時〜15時','15時〜18時','左記以外で相談したい'];
+document.getElementById('kfdates').innerHTML=['第一','第二','第三'].map((n,k)=>`<label class="kf">研修日 ${n}希望<i>必須</i><br><input type="date" name="d${k}" required style="width:auto;display:inline-block"></label><div class="kf-h">研修日 ${n}希望の希望時間<i>必須</i></div><div class="kf-opts">${T.map(t=>`<label><input type="radio" name="t${k}" value="${t}" required> ${t}</label>`).join('')}</div>`).join('');
+function calc(){const q=[...f.querySelectorAll('#kfmenus select')].map(s=>+s.value);const sel=M.map((m,i)=>[m,q[i]]).filter(x=>x[1]>0);
+ let base=sel.reduce((s,[m])=>s+m[1],0),second=sel.reduce((s,[m,n])=>s+(n-1)*m[1]*0.5,0),set='';
+ if(sel.length===6){base=264000;set='フルコース'}else if(q[0]&&q[1]){base-=11000;set='エアコン開業パック'}
+ const h=sel.reduce((s,[m])=>s+m[2],0);document.getElementById('kftotal').textContent=yen(base+second);
+ document.getElementById('kfsub').textContent=sel.length?`合計${h}時間${set?'・'+set+'適用':''}`:'';
+ return {items:sel.map(([m,n])=>m[0]+'×'+n+'名'),total:base+second,hours:h,set}}
+f.addEventListener('change',calc);
+const z=document.getElementById('kfzip');z.addEventListener('input',async()=>{const d=z.value.replace(/\D/g,'');if(d.length!==7)return;try{const r=await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+d).then(r=>r.json());const a=r.results&&r.results[0];const ad=document.getElementById('kfaddr');if(a&&!ad.value)ad.value=a.address1+a.address2+a.address3}catch(_){}});
+f.addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('kferr'),est=calc(),fd=new FormData(f),miss=[];
+ [['姓','お名前（姓）'],['名','お名前（名）'],['セイ','フリガナ（セイ）'],['メイ','フリガナ（メイ）'],['郵便番号','郵便番号'],['住所','住所'],['電話番号','お電話番号'],['メールアドレス','メールアドレス'],['受講者区分','受講される方'],['経験','ご経験'],['研修の現場','研修の現場'],['d0','第一希望日'],['t0','第一希望の時間'],['d1','第二希望日'],['t1','第二希望の時間'],['d2','第三希望日'],['t2','第三希望の時間'],['駐車場','駐車場'],['支払方法','支払方法']].forEach(([k,l])=>{if(!String(fd.get(k)||'').trim())miss.push(l)});
+ if(!est.items.length)miss.unshift('受講したいメニュー');
+ if(!document.getElementById('kfagree').checked)miss.push('利用規約への同意');
+ if(miss.length){err.textContent='未入力の項目があります：'+miss.join('、');err.hidden=false;return}
+ const mail=String(fd.get('メールアドレス'));if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='メールアドレスをご確認ください';err.hidden=false;return}
+ err.hidden=true;const btn=document.getElementById('kfbtn');btn.disabled=true;btn.textContent='送信中…';
+ const name=fd.get('姓')+' '+fd.get('名');
+ const data={_subject:`【研修申込・フォーム】${name}様 ${est.items.join('、')}`,_template:'table',_captcha:'false',_replyto:mail,
+  種別:'技術研修（LPフォーム）',お名前:name,フリガナ:fd.get('セイ')+' '+fd.get('メイ'),郵便番号:fd.get('郵便番号'),住所:fd.get('住所'),電話番号:fd.get('電話番号'),メールアドレス:mail,お知らせ配信:fd.get('お知らせ配信')?'希望する':'希望しない',
+  メニュー:est.items.join('、'),研修料目安:yen(est.total)+'円',研修時間:est.hours+'時間',セット:est.set,受講者区分:fd.get('受講者区分'),経験:fd.get('経験'),研修の現場:fd.get('研修の現場'),機器:fd.get('機器'),
+  第一希望:fd.get('d0')+' '+fd.get('t0'),第二希望:fd.get('d1')+' '+fd.get('t1'),第三希望:fd.get('d2')+' '+fd.get('t2'),駐車場:fd.get('駐車場'),支払方法:fd.get('支払方法'),きっかけ:fd.getAll('きっかけ').join('、'),クーポンコード:fd.get('クーポンコード'),質問:fd.get('質問')};
+ let ok=false;try{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(_){}
+ if(!ok){btn.disabled=false;btn.textContent='送信';const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+'：'+v).join('\n');
+  err.innerHTML=`送信できませんでした。お手数ですが<a href="mailto:${TO}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}">こちらからメールで</a>お送りください。`;err.hidden=false;return}
+ f.hidden=true;const d=document.getElementById('kfdone');document.getElementById('kfdonetext').textContent=est.items.join('、')+'／研修料の目安 '+yen(est.total)+'円（税込）';d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'center'});
+});
+})();
+</script>
 </section>
+
 
 <footer style="background:#13125E;color:#FFFFFF;text-align:center;padding:28px 16px;font-size:13px">エアコンクリーニングACY　技術研修<br>受付時間:平日10:00~17:00</footer>
 
