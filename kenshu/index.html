@@ -150,7 +150,7 @@ input,select,textarea,button{font-family:inherit;font-size:16px}
 <table style="width:100%;border-collapse:collapse;font-size:15px">
 <tbody>
 <tr><td style="border:1px solid #D5DCE4;padding:12px"><div style="font-weight:700">エアコン開業パック</div><div style="font-size:13px;color:#4A5560;margin-top:4px">通常エアコン＋お掃除機能付き／9時間</div></td><td style="border:1px solid #D5DCE4;padding:12px;white-space:nowrap"><span style="text-decoration:line-through;color:#6B7680;font-size:13px">99,000円</span><br><span style="font-weight:700;font-size:20px;color:#D9480F">88,000円</span></td></tr>
-<tr><td style="border:1px solid #D5DCE4;padding:12px"><div style="font-weight:700">フルコース</div><div style="font-size:13px;color:#4A5560;margin-top:4px">全6メニュー／29時間</div></td><td style="border:1px solid #D5DCE4;padding:12px;white-space:nowrap"><span style="text-decoration:line-through;color:#6B7680;font-size:13px">297,000円</span><br><span style="font-weight:700;font-size:20px;color:#D9480F">264,000円</span></td></tr>
+<tr><td style="border:1px solid #D5DCE4;padding:12px"><div style="font-weight:700">フルコース</div><div style="font-size:13px;color:#4A5560;margin-top:4px">全6メニュー／29時間<br>日程は打ち合わせで決めます</div></td><td style="border:1px solid #D5DCE4;padding:12px;white-space:nowrap"><span style="text-decoration:line-through;color:#6B7680;font-size:13px">297,000円</span><br><span style="font-weight:700;font-size:20px;color:#D9480F">264,000円</span></td></tr>
 </tbody>
 </table>
 <div style="margin-top:28px;font-size:14px;line-height:1.9;padding:0 8px">
@@ -382,11 +382,12 @@ function fields(s,b,done){b.innerHTML=`<div class="panel">${s.fields.map(([id,l,
   const mail=vals.find(v=>v[0]==='mail');const e=b.querySelector('.err');if(miss.length){e.textContent=miss.join('、')+'を入力してください';e.hidden=false;return}
   if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail[2])){e.textContent='メールアドレスをご確認ください';e.hidden=false;return}
   vals.forEach(([id,,v])=>A[id]=v);done(true,vals.map(v=>v[2]).join('\n'))}}
-function addr(s,b,done){b.innerHTML=`<div class="panel"><label class="f" for="zip">郵便番号（住所が自動で入ります）</label><input id="zip" type="text" inputmode="numeric" placeholder="例）530-0001" value="${esc(A.zip||'')}"><label class="f" for="ad">ご住所</label><input id="ad" type="text" placeholder="例）大阪市北区〇〇1-2-3" value="${esc(A.address||'')}"><div class="err" hidden></div><button type="button" class="btn primary" style="margin-top:10px">次へ</button></div>`;
+function addr(s,b,done){b.innerHTML=`<div class="panel"><label class="f" for="zip">郵便番号（入れると住所が自動で入ります）</label><input id="zip" type="text" inputmode="numeric" placeholder="例）530-0001" value="${esc(A.zip||'')}"><label class="f" for="ad">ご住所</label><input id="ad" type="text" placeholder="例）大阪市北区〇〇1-2-3" value="${esc(A.address||'')}"><div class="err" hidden></div><button type="button" class="btn primary" style="margin-top:10px">次へ</button></div>`;
  const z=b.querySelector('#zip'),ad=b.querySelector('#ad');
  z.oninput=async()=>{const d=z.value.replace(/\D/g,'');if(d.length!==7)return;try{const r=await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+d).then(r=>r.json());const a=r.results&&r.results[0];if(a&&!ad.value)ad.value=(a.address1===A.pref?'':a.address1)+a.address2+a.address3}catch(_){}};
- b.querySelector('.btn').onclick=()=>{if(!ad.value.trim()){const e=b.querySelector('.err');e.textContent='ご住所を入力してください';e.hidden=false;return}A.zip=z.value.trim();A.address=ad.value.trim();done(true,(A.zip?'〒'+A.zip+' ':'')+A.address)}}
-function dates(s,b,done){const t=new Date();t.setDate(t.getDate()+7);const min=t.toISOString().slice(0,10);
+ b.querySelector('.btn').onclick=()=>{const e=b.querySelector('.err');if(z.value.replace(/\D/g,'').length!==7){e.textContent='郵便番号を7桁で入力してください';e.hidden=false;return}if(!ad.value.trim()){e.textContent='ご住所を入力してください';e.hidden=false;return}A.zip=z.value.trim();A.address=ad.value.trim();done(true,(A.zip?'〒'+A.zip+' ':'')+A.address)}}
+function dates(s,b,done){if(estimate()&&estimate().set==='フルコース'){b.innerHTML='<div class="panel"><p style="margin:0 0 10px;font-size:14px;line-height:1.7">フルコースは研修が4〜5日になるため、<b>日程は打ち合わせで決めます</b>。担当者からご連絡しますので、ご希望の曜日や時期があれば最後の質問でお知らせください。</p><button type="button" class="btn primary">打ち合わせで決める</button></div>';b.querySelector('.btn').onclick=()=>{A.dateRaw=[];A.dateList=['フルコースのため打ち合わせで決定'];done(true,'打ち合わせで決める')};return}
+ const t=new Date();t.setDate(t.getDate()+7);const min=t.toISOString().slice(0,10);
  b.innerHTML=`<div class="panel">${[1,2,3].map(n=>`<div class="wish"><div class="t">第${n}希望</div><input type="date" min="${min}" data-n="${n}"><div class="chips" data-n="${n}">${TIMES.map(x=>`<button type="button" aria-pressed="false">${x}</button>`).join('')}</div></div>`).join('')}<p class="note">9時間のメニューは2日に分けて実施します。</p><div class="err" hidden></div><button type="button" class="btn primary" style="margin-top:8px">次へ</button></div>`;
  b.querySelectorAll('.chips').forEach(c=>c.querySelectorAll('button').forEach(x=>x.onclick=()=>{c.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed','false'));x.setAttribute('aria-pressed','true')}));
  b.querySelector('.btn').onclick=()=>{const out=[1,2,3].map(n=>{const d=b.querySelector(`input[data-n="${n}"]`).value,tm=b.querySelector(`.chips[data-n="${n}"] [aria-pressed=true]`);return {d,tm:tm?tm.textContent:''}});
@@ -483,6 +484,7 @@ start();
 <label class="kf">研修に使う機器のメーカー名・型番・製造年<input name="機器" placeholder="例）ダイキン AN22XXX 2020年製"></label>
 <p class="kf-note">製造から10年以上経過した機器は保証の対象外です。ドラム式洗濯機は機種により槽が外せない場合があります。</p>
 
+<p id="kffull" class="kf-note" hidden style="background:#FFF9C4;padding:10px 12px;font-size:13px;color:#05161A;margin-top:18px">フルコースは研修が4〜5日になるため、日程は打ち合わせで決めます。研修日の入力は不要です（ご希望があれば入力してください）。</p>
 <div id="kfdates"></div>
 
 <div class="kf-h">駐車場の有無をお選びください<i>必須</i></div>
@@ -530,14 +532,14 @@ document.getElementById('kfdates').innerHTML=['第一','第二','第三'].map((n
 function calc(){const q=[...f.querySelectorAll('#kfmenus select')].map(s=>+s.value);const sel=M.map((m,i)=>[m,q[i]]).filter(x=>x[1]>0);
  let base=sel.reduce((s,[m])=>s+m[1],0),second=sel.reduce((s,[m,n])=>s+(n-1)*m[1]*0.5,0),set='';
  if(sel.length===6){base=264000;set='フルコース'}else if(q[0]&&q[1]){base-=11000;set='エアコン開業パック'}
- const h=sel.reduce((s,[m])=>s+m[2],0);document.getElementById('kftotal').textContent=yen(base+second);
+ const h=sel.reduce((s,[m])=>s+m[2],0);const fe=document.getElementById('kffull');if(fe)fe.hidden=set!=='フルコース';document.getElementById('kftotal').textContent=yen(base+second);
  document.getElementById('kfsub').textContent=sel.length?`合計${h}時間${set?'・'+set+'適用':''}`:'';
  return {items:sel.map(([m,n])=>m[0]+'×'+n+'名'),total:base+second,hours:h,set}}
 f.addEventListener('change',calc);
 const z=document.getElementById('kfzip');z.addEventListener('input',async()=>{const d=z.value.replace(/\D/g,'');if(d.length!==7)return;try{const r=await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+d).then(r=>r.json());const a=r.results&&r.results[0];const ad=document.getElementById('kfaddr');if(a&&!ad.value)ad.value=a.address1+a.address2+a.address3}catch(_){}});
 f.addEventListener('submit',async e=>{e.preventDefault();await window.kfSend('フォーム')});
 window.kfSend=async(via)=>{const err=document.getElementById('kferr'),est=calc(),fd=new FormData(f),miss=[];
- [['姓','お名前（姓）'],['名','お名前（名）'],['セイ','フリガナ（セイ）'],['メイ','フリガナ（メイ）'],['郵便番号','郵便番号'],['住所','住所'],['電話番号','お電話番号'],['メールアドレス','メールアドレス'],['受講者区分','受講される方'],['経験','ご経験'],['研修の現場','研修の現場'],['d0','第一希望日'],['t0','第一希望の時間'],['d1','第二希望日'],['t1','第二希望の時間'],['d2','第三希望日'],['t2','第三希望の時間'],['駐車場','駐車場'],['支払方法','支払方法']].forEach(([k,l])=>{if(!String(fd.get(k)||'').trim())miss.push(l)});
+ [['姓','お名前（姓）'],['名','お名前（名）'],['セイ','フリガナ（セイ）'],['メイ','フリガナ（メイ）'],['郵便番号','郵便番号'],['住所','住所'],['電話番号','お電話番号'],['メールアドレス','メールアドレス'],['受講者区分','受講される方'],['経験','ご経験'],['研修の現場','研修の現場'],...(est.set==='フルコース'?[]:[['d0','第一希望日'],['t0','第一希望の時間'],['d1','第二希望日'],['t1','第二希望の時間'],['d2','第三希望日'],['t2','第三希望の時間']]),['駐車場','駐車場'],['支払方法','支払方法']].forEach(([k,l])=>{if(!String(fd.get(k)||'').trim())miss.push(l)});
  if(!est.items.length)miss.unshift('受講したいメニュー');
  if(!document.getElementById('kfagree').checked)miss.push('利用規約への同意');
  if(miss.length){err.textContent='未入力の項目があります：'+miss.join('、');err.hidden=false;return {ok:false,msg:err.textContent}}
@@ -547,7 +549,7 @@ window.kfSend=async(via)=>{const err=document.getElementById('kferr'),est=calc()
  const data={_subject:`【研修申込】${name}様 ${est.items.join('、')}`,_template:'table',_captcha:'false',_replyto:mail,
   種別:'技術研修（'+via+'）',お名前:name,フリガナ:fd.get('セイ')+' '+fd.get('メイ'),郵便番号:fd.get('郵便番号'),住所:fd.get('住所'),電話番号:fd.get('電話番号'),メールアドレス:mail,お知らせ配信:fd.get('お知らせ配信')?'希望する':'希望しない',
   メニュー:est.items.join('、'),研修料目安:yen(est.total)+'円',研修時間:est.hours+'時間',セット:est.set,受講者区分:fd.get('受講者区分'),経験:fd.get('経験'),研修の現場:fd.get('研修の現場'),機器:fd.get('機器'),
-  第一希望:fd.get('d0')+' '+fd.get('t0'),第二希望:fd.get('d1')+' '+fd.get('t1'),第三希望:fd.get('d2')+' '+fd.get('t2'),駐車場:fd.get('駐車場'),支払方法:fd.get('支払方法'),きっかけ:fd.getAll('きっかけ').join('、'),クーポンコード:fd.get('クーポンコード'),質問:fd.get('質問')};
+  日程:est.set==='フルコース'?'フルコースのため打ち合わせで決定':'',第一希望:(fd.get('d0')||'')+' '+(fd.get('t0')||''),第二希望:fd.get('d1')+' '+fd.get('t1'),第三希望:fd.get('d2')+' '+fd.get('t2'),駐車場:fd.get('駐車場'),支払方法:fd.get('支払方法'),きっかけ:fd.getAll('きっかけ').join('、'),クーポンコード:fd.get('クーポンコード'),質問:fd.get('質問')};
  let ok=false;try{if(GAS_URL){const j=await (await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();ok=!!(j&&j.ok)}else{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}}catch(_){}
  if(!ok){btn.disabled=false;btn.textContent='送信';const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+'：'+v).join('\n');
   err.innerHTML=`送信できませんでした。お手数ですが<a href="mailto:${TO}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}">こちらからメールで</a>お送りください。`;err.hidden=false;return {ok:false,msg:'送信できませんでした。お手数ですが下のフォームの案内からメールでお送りください。'}}
