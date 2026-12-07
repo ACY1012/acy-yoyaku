@@ -85,7 +85,7 @@ footer{text-align:center;font-size:11px;color:#64748B;padding:20px}
 <p>ACY対応地域は出張費0円／1メニュー3時間から受講できます</p>
 </section>
 <main id="chat" aria-live="polite"></main>
-<footer>© エアコンクリーニングACY</footer>
+<footer><a href="./privacy.html">プライバシーポリシー・利用規約</a><br>© エアコンクリーニングACY</footer>
 
 <script>
 // ▼申込内容の届け先メールアドレス（FormSubmit経由で自動送信。初回だけ届く確認メールの「Activate Form」を押してください）
@@ -218,7 +218,7 @@ function confirmStep(nodes){
  b.innerHTML=`<div class="panel"><table class="sum">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
  <p class="note">・ACYの対応地域であれば出張費は無料です。駐車場代はご負担ください<br>・製造から10年以上経過した機器は保証の対象外です${e.hasDrum?'<br>・ドラム式洗濯機は機種により槽が外せない場合があります':''}</p>
  <label class="check"><input type="checkbox" id="news"><span>このメールアドレスでお知らせ配信を受け取る</span></label>
- <label class="check"><input type="checkbox" id="agree"><span>利用規約・プライバシーポリシーを読み、同意します<span class="req">必須</span></span></label>
+ <label class="check"><input type="checkbox" id="agree"><span><a href="./privacy.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>を読み、同意します<span class="req">必須</span></span></label>
  <div class="err" hidden></div>
  <button type="button" class="btn primary" style="margin-top:12px;border-radius:999px;font-size:17px">この内容で申し込む</button></div>
  <button type="button" class="skip">最初からやり直す</button>`;

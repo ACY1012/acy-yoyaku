@@ -411,7 +411,7 @@ function confirmStep(nodes){
  <p class="note">・ACYの対応地域であれば出張費は無料です。駐車場代はご負担ください<br>・製造から10年以上経過した機器は保証の対象外です${e.hasDrum?'<br>・ドラム式洗濯機は機種により槽が外せない場合があります':''}</p>
  <p class="note">この内容は下のお申し込みフォームにも入っています。フォームで直接直した場合は、フォームの内容で送信されます。</p>
  <label class="check"><input type="checkbox" id="news"><span>このメールアドレスでお知らせ配信を受け取る</span></label>
- <label class="check"><input type="checkbox" id="agree"><span>利用規約・プライバシーポリシーを読み、同意します<span class="req">必須</span></span></label>
+ <label class="check"><input type="checkbox" id="agree"><span><a href="./privacy.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>を読み、同意します<span class="req">必須</span></span></label>
  <div class="err" hidden></div>
  <button type="button" class="btn primary" style="margin-top:12px;border-radius:999px;font-size:17px">この内容で申し込む</button></div>
  <button type="button" class="skip">最初からやり直す</button>`;
@@ -487,10 +487,10 @@ start();
 <div class="kf-opts"><label><input type="checkbox" name="きっかけ" value="ご紹介"> ご紹介</label><label><input type="checkbox" name="きっかけ" value="ネット検索"> ネット検索</label><label><input type="checkbox" name="きっかけ" value="Instagram"> Instagram</label><label><input type="checkbox" name="きっかけ" value="クリーニングを利用して"> クリーニングを利用して</label><label><input type="checkbox" name="きっかけ" value="その他"> その他</label></div>
 <label class="kf">クーポンコードをご利用の場合はご入力ください<input name="クーポンコード"></label>
 <label class="kf">ご質問・ご要望があればご記入ください<textarea name="質問" rows="4"></textarea></label>
-<label class="kfc" style="margin-top:20px"><input type="checkbox" id="kfagree"> 利用規約・プライバシーポリシーを読み、同意します <i>必須</i></label>
+<label class="kfc" style="margin-top:20px"><input type="checkbox" id="kfagree"> <a href="./privacy.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>を読み、同意します <i>必須</i></label>
 <p id="kferr" style="color:#B91C1C;font-weight:700;font-size:14px" hidden></p>
 <button type="submit" id="kfbtn" style="display:block;width:100%;max-width:420px;margin:24px auto 8px;background:#F47E00;color:#FFFFFF;border:none;padding:18px;font-size:18px;font-weight:700;cursor:pointer">送信</button>
-<p style="margin:0;text-align:center;font-size:12px">利用規約・プライバシーポリシーをお読みの上、同意して送信して下さい。</p>
+<p style="margin:0;text-align:center;font-size:12px"><a href="./privacy.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>をお読みの上、同意して送信して下さい。</p>
 </form>
 <div id="kfdone" hidden style="border:2px solid #13125E;padding:32px;text-align:center"><div style="font-size:22px;font-weight:700;color:#13125E;margin-bottom:8px">お申し込みを受け付けました</div><p id="kfdonetext" style="margin:0;line-height:1.8"></p><p style="margin:8px 0 0">3営業日以内に、担当者よりご連絡させていただきます。</p></div>
 </div>
@@ -553,7 +553,7 @@ window.kfSend=async(via)=>{const err=document.getElementById('kferr'),est=calc()
 
 
 
-<footer style="background:#13125E;color:#FFFFFF;text-align:center;padding:28px 16px;font-size:13px">エアコンクリーニングACY　技術研修<br>受付時間:平日10:00~17:00</footer>
+<footer style="background:#13125E;color:#FFFFFF;text-align:center;padding:28px 16px;font-size:13px">エアコンクリーニングACY　技術研修<br>受付時間:平日10:00~17:00<br><a href="./privacy.html" style="color:#FFFFFF">プライバシーポリシー・利用規約</a></footer>
 
 </div>
 
