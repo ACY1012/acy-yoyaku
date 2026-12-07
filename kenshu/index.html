@@ -210,10 +210,10 @@ input,select,textarea,button{font-family:inherit;font-size:16px}
 </div>
 </section>
 
-<section id="apply" style="background:#F1F5F9;scroll-margin-top:110px">
+<section id="apply" style="background:#F1F5F9">
 <div style="max-width:760px;margin:0 auto;padding:56px 16px 64px">
 <div style="background:#13125E;color:#FFFFFF;text-align:center;padding:18px 16px;border:3px double #FFFFFF;outline:2px solid #13125E;margin-bottom:12px"><h2 style="margin:0;font-size:26px;font-weight:700">かんたんWeb申込</h2></div>
-<p style="margin:0 0 20px;text-align:center;font-size:15px;line-height:1.8"><span style="background:#FFE45C;color:#13255E;font-weight:900;padding:3px 12px;border-radius:999px">質問に答えるだけ・研修料がその場で分かる</span><br>送信後、3営業日以内に担当者よりご連絡させていただきます。<br><a href="#form" style="font-weight:700;font-size:14px">入力フォームでまとめて申し込む方はこちら</a></p>
+<p style="margin:0 0 20px;text-align:center;font-size:15px;line-height:1.8"><span style="background:#FFE45C;color:#13255E;font-weight:900;padding:3px 12px;border-radius:999px">質問に答えるだけ・研修料がその場で分かる</span><br>答えた内容は下のお申し込みフォームに自動で入ります。<br><a href="#form" style="font-weight:700;font-size:14px">フォームに直接入力する方はこちら</a></p>
 <div id="kchat"><div class="prog" aria-hidden="true"><i id="kbar"></i></div><main id="kchatlog" aria-live="polite"></main></div>
 </div>
 <style>
@@ -298,7 +298,7 @@ const MENUS=[
  {id:'hood',cat:'レンジフード',name:'レンジフード',price:33000,hours:3}
 ];
 const PREFS=['宮城県','茨城県','栃木県','千葉県','神奈川県','長野県','静岡県','愛知県','岐阜県','三重県','滋賀県','大阪府','兵庫県','和歌山県','福岡県','佐賀県','熊本県','大分県','その他'];
-const TIMES=['9時〜12時','12時〜15時','15時〜18時','終日'];
+const TIMES=['9時〜12時','12時〜15時','15時〜18時','左記以外で相談したい'];
 const yen=n=>n.toLocaleString('ja-JP')+'円';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const A={qty:Object.fromEntries(MENUS.map(m=>[m.id,0]))};
@@ -324,9 +324,9 @@ const STEPS=[
  {key:'dates',q:'研修のご希望日を3つ教えてください。',sub:'日程が決まりやすくなります',type:'dates'},
  {key:'park',q:'研修場所に駐車場はありますか？',type:'choice',opts:['あり','なし'],after:v=>v==='なし'?'近くのコインパーキングを使います。駐車場代はご負担をお願いします。':''},
  {key:'pay',q:'お支払い方法はどれにしますか？',type:'choice',opts:['現金','クレジットカード','PayPay','銀行振込']},
- {key:'_name',q:'お名前を教えてください。',type:'fields',fields:[['name','お名前','例）山田 太郎','text','name'],['kana','フリガナ','例）ヤマダ タロウ','text','']]},
+ {key:'_name',q:'お名前を教えてください。',type:'fields',fields:[['sei','お名前（姓）','例）山田','text','family-name'],['mei','お名前（名）','例）太郎','text','given-name'],['ksei','フリガナ（セイ）','例）ヤマダ','text',''],['kmei','フリガナ（メイ）','例）タロウ','text','']],after:()=>{A.name=A.sei+' '+A.mei;A.kana=A.ksei+' '+A.kmei;return ''}},
  {key:'_contact',q:()=>`${A.name}様、ご連絡先を教えてください。`,type:'fields',fields:[['tel','電話番号','例）090-1234-5678','tel','tel'],['mail','メールアドレス','例）taro@example.com','email','email']]},
- {key:'from',q:'この研修を何で知りましたか？',sub:'当てはまるものを全部選んでください',type:'multi',opts:['Googleで検索','Googleマップ','AI検索（ChatGPTなど）','YouTube','Instagram','TikTok','LINE','ご紹介','クリーニングを利用して','その他'],skip:'答えない'},
+ {key:'from',q:'この研修を何で知りましたか？',sub:'当てはまるものを全部選んでください',type:'multi',opts:['ご紹介','ネット検索','Instagram','クリーニングを利用して','その他'],skip:'答えない'},
  {key:'memo',q:'最後に、ご質問やご要望があれば教えてください。',type:'text',ph:'例）ドラム式を重点的に学びたい／土日を希望',area:true,skip:'特になし'},
  {key:'confirm',type:'confirm'}
 ];
@@ -350,9 +350,9 @@ function ask(i){
  const q=typeof s.q==='function'?s.q():s.q;
  nodes.push(bot(`<p class="step">質問 ${i+1}／${N}</p><p class="q">${q}</p>${s.sub?`<p class="note" style="margin-top:4px">${s.sub}</p>`:''}`));
  const b=box();nodes.push(b);
- const done=(val,label)=>{A[s.key]=val;b.remove();nodes.splice(nodes.indexOf(b),1);
+ const done=(val,label)=>{A[s.key]=val;if(s.after)s.after(val);sync();b.remove();nodes.splice(nodes.indexOf(b),1);
   const m=me(label,i);nodes.push(chat.lastChild);
-  const extra=s.after&&s.after(val);if(extra)nodes.push(bot(`<p>${extra}</p>`));
+  const extra=s.after&&s.key!=='_name'&&s.after(val);if(extra)nodes.push(bot(`<p>${extra}</p>`));
   ask(i+1)};
  const R={choice,menu,text,select,addr,dates,fields,multi}[s.type];R(s,b,done);
  if(s.skip&&s.type!=='multi'&&s.type!=='text'){}
@@ -386,7 +386,7 @@ function dates(s,b,done){const t=new Date();t.setDate(t.getDate()+7);const min=t
  b.querySelector('.btn').onclick=()=>{const out=[1,2,3].map(n=>{const d=b.querySelector(`input[data-n="${n}"]`).value,tm=b.querySelector(`.chips[data-n="${n}"] [aria-pressed=true]`);return {d,tm:tm?tm.textContent:''}});
   const bad=out.findIndex(o=>!o.d||!o.tm);if(bad>-1){const e=b.querySelector('.err');e.textContent=`第${bad+1}希望の日付と時間帯を選んでください`;e.hidden=false;return}
   const fmt=d=>{const x=new Date(d+'T00:00');return `${x.getMonth()+1}/${x.getDate()}（${'日月火水木金土'[x.getDay()]}）`};
-  A.dateList=out.map((o,k)=>`第${k+1}希望 ${fmt(o.d)} ${o.tm}`);done(true,A.dateList.join('\n'))}}
+  A.dateRaw=out;A.dateList=out.map((o,k)=>`第${k+1}希望 ${fmt(o.d)} ${o.tm}`);done(true,A.dateList.join('\n'))}}
 function menu(s,b,done){
  const draw=()=>{let h='<div class="panel"><div class="menus">',cat='';
   for(const m of MENUS){if(m.cat!==cat){cat=m.cat;h+=`<span class="tag">${cat}</span>`}
@@ -395,7 +395,7 @@ function menu(s,b,done){
   h+=`<div class="total"><div style="font-size:12px;font-weight:700">研修料の目安（税込）</div><div class="amt">${e?yen(e.total):'＋を押して選んでください'}</div><div class="sub">${e?`研修時間 合計${e.hours}時間${e.set?'／'+e.set+'適用':''}${e.second?'／2人目 '+yen(e.second):''}`:'通常＋お掃除機能付きで「エアコン開業パック」88,000円、全6メニューで「フルコース」264,000円'}</div></div></div>
   <button type="button" class="btn primary" ${e?'':'disabled'}>このメニューで進む</button></div>`;
   b.innerHTML=h;
-  b.querySelectorAll('.stp button').forEach(x=>x.onclick=()=>{A.qty[x.dataset.id]=Math.max(0,Math.min(2,A.qty[x.dataset.id]+ +x.dataset.d));draw()});
+  b.querySelectorAll('.stp button').forEach(x=>x.onclick=()=>{A.qty[x.dataset.id]=Math.max(0,Math.min(2,A.qty[x.dataset.id]+ +x.dataset.d));draw();sync()});
   b.querySelector('.btn').onclick=()=>{const e=estimate();A.est=e;done(true,e.items.join('\n')+'\n目安 '+yen(e.total))}};
  draw();
  const orig=done;done=(v,l)=>{orig(v,l)};
@@ -409,6 +409,7 @@ function confirmStep(nodes){
  const b=box();nodes.push(b);
  b.innerHTML=`<div class="panel"><table class="sum">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
  <p class="note">・ACYの対応地域であれば出張費は無料です。駐車場代はご負担ください<br>・製造から10年以上経過した機器は保証の対象外です${e.hasDrum?'<br>・ドラム式洗濯機は機種により槽が外せない場合があります':''}</p>
+ <p class="note">この内容は下のお申し込みフォームにも入っています。フォームで直接直した場合は、フォームの内容で送信されます。</p>
  <label class="check"><input type="checkbox" id="news"><span>このメールアドレスでお知らせ配信を受け取る</span></label>
  <label class="check"><input type="checkbox" id="agree"><span>利用規約・プライバシーポリシーを読み、同意します<span class="req">必須</span></span></label>
  <div class="err" hidden></div>
@@ -417,15 +418,10 @@ function confirmStep(nodes){
  b.querySelector('.skip').onclick=()=>{chat.innerHTML='';history=[];Object.keys(A).forEach(k=>{if(k!=='qty')delete A[k]});MENUS.forEach(m=>A.qty[m.id]=0);start()};
  b.querySelector('.btn').onclick=async()=>{
   if(!b.querySelector('#agree').checked){const x=b.querySelector('.err');x.textContent='利用規約への同意にチェックを入れてください';x.hidden=false;return}
-  const data={種別:'技術研修',メニュー:e.items.join('、'),研修料目安:e.total,研修時間:e.hours,セット:e.set,受講者区分:A.type,経験:A.exp,研修の現場:A.site,機器:A.model,都道府県:A.pref,郵便番号:A.zip,住所:A.address,希望日:A.dateList.join(' / '),駐車場:A.park,支払い:A.pay,お名前:A.name,フリガナ:A.kana,電話番号:A.tel,メール:A.mail,きっかけ:(A.from||[]).join('、'),質問:A.memo,お知らせ配信:b.querySelector('#news').checked};
   const btn=b.querySelector('.btn'),x=b.querySelector('.err');btn.disabled=true;btn.textContent='送信中…';x.hidden=true;
-  const mail={_subject:`【研修申込】${A.name}様 ${e.items.join('、')}`,_template:'table',_captcha:'false',_replyto:A.mail,...data};
-  let ok=false;
-  try{const r=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(_){ok=false}
-  if(!ok){
-   const body=Object.entries(data).map(([k,v])=>k+'：'+v).join('\n');
-   btn.disabled=false;btn.textContent='この内容で申し込む';
-   x.innerHTML=`送信できませんでした。お手数ですが、下のボタンからメールでお送りください。<a class="btn ghost" style="margin-top:8px" href="mailto:${TO_EMAIL}?subject=${encodeURIComponent(mail._subject)}&body=${encodeURIComponent(body)}">メールで申し込む</a>`;x.hidden=false;return}
+  document.getElementById('kfagree').checked=true;const nw=document.querySelector('#kf [name="お知らせ配信"]');if(nw)nw.checked=b.querySelector('#news').checked;
+  const r=window.kfSend?await window.kfSend('かんたん入力'):{ok:false,msg:'送信の準備ができていません'};
+  if(!r.ok){btn.disabled=false;btn.textContent='この内容で申し込む';x.innerHTML=r.msg+'<br><a href="#form">下のフォームで確認する</a>';x.hidden=false;return}
   b.remove();chat.querySelectorAll('.me button').forEach(x=>x.remove());me('この内容で申し込む');
   const d=bot(`<p class="q">お申し込みありがとうございます！</p><p>3営業日以内に担当者からご連絡して、日程を確定します。研修でお会いできるのを楽しみにしています。</p>`);scroll(d);
  };
@@ -433,8 +429,19 @@ function confirmStep(nodes){
 }
 
 // ---- スタート ----
+function sync(){const f=document.getElementById('kf');if(!f)return;
+ const set=(n,v)=>{const el=f.querySelector('[name="'+n+'"]');if(el&&v!=null)el.value=v};
+ const radio=(n,v)=>{if(v==null)return;const r=f.querySelector('[name="'+n+'"][value="'+v+'"]');if(r)r.checked=true};
+ MENUS.forEach((m,i)=>{const s=f.querySelector('#kfmenus select[data-i="'+i+'"]');if(s)s.value=String(A.qty[m.id])});
+ set('受講者区分',A.type);set('経験',A.exp);set('研修の現場',A.site);set('機器',A.model);
+ set('郵便番号',A.zip);if(A.address!=null)set('住所',(A.pref&&A.pref!=='その他'?A.pref:'')+A.address);
+ (A.dateRaw||[]).forEach((o,k)=>{set('d'+k,o.d);radio('t'+k,o.tm)});
+ radio('駐車場',A.park);radio('支払方法',A.pay);
+ set('姓',A.sei);set('名',A.mei);set('セイ',A.ksei);set('メイ',A.kmei);set('電話番号',A.tel);set('メールアドレス',A.mail);
+ if(A.from)f.querySelectorAll('[name="きっかけ"]').forEach(c=>c.checked=A.from.includes(c.value));
+ set('質問',A.memo);f.dispatchEvent(new Event('change'))}
 function start(){
- bot(`<p>案内係のレトくんです！ページを移動せずに、ここでそのままお申し込みできます。</p><p>いくつか質問に答えるだけで、<b>クリーニング技術研修</b>のお申し込みができます。研修のお申し込みでよろしいですか？</p>`);
+ bot(`<p>案内係のレトくんです！質問に答えると、<b>下のお申し込みフォームに自動で入力</b>されます。</p><p>そのまま最後まで答えて申し込むことも、途中から下のフォームで直接入力・修正することもできます。<b>クリーニング技術研修</b>のお申し込みでよろしいですか？</p>`);
  const b=box();b.innerHTML='<div class="grid"><button type="button" class="btn primary">はい</button><button type="button" class="btn ghost">いいえ</button></div>';
  const [y,n]=b.querySelectorAll('button');
  y.onclick=()=>{b.remove();me('はい');bot('<p>ありがとうございます！では、順番にお聞きしますね。</p>');ask(0)};
@@ -449,7 +456,7 @@ start();
 <div style="background:#13125E;color:#FFFFFF;text-align:center;padding:18px 16px;border:3px double #FFFFFF;outline:2px solid #13125E;margin-bottom:28px"><h2 style="margin:0;font-size:26px;font-weight:700">お申し込みフォーム</h2></div>
 <div style="max-width:700px;margin:0 auto">
 <p style="margin:0 0 8px;font-size:14px;line-height:1.8">下記の項目にご記入いただき、送信ボタンを押してください。<br>メールが届いてから3営業日以内に、担当者よりご連絡させていただきます。</p>
-<p style="margin:0 0 28px;font-size:14px">質問に答えるだけで申し込める<a href="#apply" style="font-weight:700">かんたんWeb申込はこちら</a></p>
+<p style="margin:0 0 28px;font-size:14px;background:#EAF4FC;padding:10px 12px">上の<a href="#apply" style="font-weight:700">かんたんWeb申込</a>で答えた内容は、このフォームに自動で入ります。直接入力・修正してから送信することもできます。</p>
 <form id="kf" novalidate>
 <div class="kf-row2"><label class="kf">お名前（姓）<i>必須</i><input name="姓" placeholder="山田" required></label><label class="kf">お名前（名）<i>必須</i><input name="名" placeholder="太郎" required></label></div>
 <div class="kf-row2"><label class="kf">フリガナ（セイ）<i>必須</i><input name="セイ" placeholder="ヤマダ" required></label><label class="kf">フリガナ（メイ）<i>必須</i><input name="メイ" placeholder="タロウ" required></label></div>
@@ -520,26 +527,27 @@ function calc(){const q=[...f.querySelectorAll('#kfmenus select')].map(s=>+s.val
  return {items:sel.map(([m,n])=>m[0]+'×'+n+'名'),total:base+second,hours:h,set}}
 f.addEventListener('change',calc);
 const z=document.getElementById('kfzip');z.addEventListener('input',async()=>{const d=z.value.replace(/\D/g,'');if(d.length!==7)return;try{const r=await fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+d).then(r=>r.json());const a=r.results&&r.results[0];const ad=document.getElementById('kfaddr');if(a&&!ad.value)ad.value=a.address1+a.address2+a.address3}catch(_){}});
-f.addEventListener('submit',async e=>{e.preventDefault();const err=document.getElementById('kferr'),est=calc(),fd=new FormData(f),miss=[];
+f.addEventListener('submit',async e=>{e.preventDefault();await window.kfSend('フォーム')});
+window.kfSend=async(via)=>{const err=document.getElementById('kferr'),est=calc(),fd=new FormData(f),miss=[];
  [['姓','お名前（姓）'],['名','お名前（名）'],['セイ','フリガナ（セイ）'],['メイ','フリガナ（メイ）'],['郵便番号','郵便番号'],['住所','住所'],['電話番号','お電話番号'],['メールアドレス','メールアドレス'],['受講者区分','受講される方'],['経験','ご経験'],['研修の現場','研修の現場'],['d0','第一希望日'],['t0','第一希望の時間'],['d1','第二希望日'],['t1','第二希望の時間'],['d2','第三希望日'],['t2','第三希望の時間'],['駐車場','駐車場'],['支払方法','支払方法']].forEach(([k,l])=>{if(!String(fd.get(k)||'').trim())miss.push(l)});
  if(!est.items.length)miss.unshift('受講したいメニュー');
  if(!document.getElementById('kfagree').checked)miss.push('利用規約への同意');
- if(miss.length){err.textContent='未入力の項目があります：'+miss.join('、');err.hidden=false;return}
- const mail=String(fd.get('メールアドレス'));if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='メールアドレスをご確認ください';err.hidden=false;return}
+ if(miss.length){err.textContent='未入力の項目があります：'+miss.join('、');err.hidden=false;return {ok:false,msg:err.textContent}}
+ const mail=String(fd.get('メールアドレス'));if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='メールアドレスをご確認ください';err.hidden=false;return {ok:false,msg:err.textContent}}
  err.hidden=true;const btn=document.getElementById('kfbtn');btn.disabled=true;btn.textContent='送信中…';
  const name=fd.get('姓')+' '+fd.get('名');
- const data={_subject:`【研修申込・フォーム】${name}様 ${est.items.join('、')}`,_template:'table',_captcha:'false',_replyto:mail,
-  種別:'技術研修（LPフォーム）',お名前:name,フリガナ:fd.get('セイ')+' '+fd.get('メイ'),郵便番号:fd.get('郵便番号'),住所:fd.get('住所'),電話番号:fd.get('電話番号'),メールアドレス:mail,お知らせ配信:fd.get('お知らせ配信')?'希望する':'希望しない',
+ const data={_subject:`【研修申込】${name}様 ${est.items.join('、')}`,_template:'table',_captcha:'false',_replyto:mail,
+  種別:'技術研修（'+via+'）',お名前:name,フリガナ:fd.get('セイ')+' '+fd.get('メイ'),郵便番号:fd.get('郵便番号'),住所:fd.get('住所'),電話番号:fd.get('電話番号'),メールアドレス:mail,お知らせ配信:fd.get('お知らせ配信')?'希望する':'希望しない',
   メニュー:est.items.join('、'),研修料目安:yen(est.total)+'円',研修時間:est.hours+'時間',セット:est.set,受講者区分:fd.get('受講者区分'),経験:fd.get('経験'),研修の現場:fd.get('研修の現場'),機器:fd.get('機器'),
   第一希望:fd.get('d0')+' '+fd.get('t0'),第二希望:fd.get('d1')+' '+fd.get('t1'),第三希望:fd.get('d2')+' '+fd.get('t2'),駐車場:fd.get('駐車場'),支払方法:fd.get('支払方法'),きっかけ:fd.getAll('きっかけ').join('、'),クーポンコード:fd.get('クーポンコード'),質問:fd.get('質問')};
  let ok=false;try{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(_){}
  if(!ok){btn.disabled=false;btn.textContent='送信';const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+'：'+v).join('\n');
-  err.innerHTML=`送信できませんでした。お手数ですが<a href="mailto:${TO}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}">こちらからメールで</a>お送りください。`;err.hidden=false;return}
- f.hidden=true;const d=document.getElementById('kfdone');document.getElementById('kfdonetext').textContent=est.items.join('、')+'／研修料の目安 '+yen(est.total)+'円（税込）';d.hidden=false;d.scrollIntoView({behavior:'smooth',block:'center'});
-});
+  err.innerHTML=`送信できませんでした。お手数ですが<a href="mailto:${TO}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}">こちらからメールで</a>お送りください。`;err.hidden=false;return {ok:false,msg:'送信できませんでした。お手数ですが下のフォームの案内からメールでお送りください。'}}
+ f.hidden=true;const d=document.getElementById('kfdone');document.getElementById('kfdonetext').textContent=est.items.join('、')+'／研修料の目安 '+yen(est.total)+'円（税込）';d.hidden=false;if(via==='フォーム')d.scrollIntoView({behavior:'smooth',block:'center'});return {ok:true}};
 })();
 </script>
 </section>
+
 
 
 
