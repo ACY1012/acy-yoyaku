@@ -216,7 +216,7 @@ function confirmStep(nodes){
  nodes.push(bot(`<p class="q">${esc(A.name)}様、ありがとうございます！</p><p>この内容でお申し込みしてよろしいですか？</p>`));
  const b=box();nodes.push(b);
  b.innerHTML=`<div class="panel"><table class="sum">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
- <p class="note">・ACYの対応地域であれば出張費は無料です。駐車場代はご負担ください<br>・製造から10年以上経過した機器は保証の対象外です${e.hasDrum?'<br>・ドラム式洗濯機は機種により槽が外せない場合があります':''}</p>
+ <p class="note">・ACYの対応地域であれば出張費は無料です。駐車場代はご負担ください<br>・製造から10年以上経過した機器は保証の対象外です<br>・受講者（研修生）の作業による破損は保証の対象外です<br>・キャンセル料は研修日の4日前から発生します（詳しくは利用規約）${e.hasDrum?'<br>・ドラム式洗濯機は機種により槽が外せない場合があります':''}</p>
  <label class="check"><input type="checkbox" id="news"><span>このメールアドレスでお知らせ配信を受け取る</span></label>
  <label class="check"><input type="checkbox" id="agree"><span><a href="./privacy.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>を読み、同意します<span class="req">必須</span></span></label>
  <div class="err" hidden></div>
