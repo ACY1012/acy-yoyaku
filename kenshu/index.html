@@ -514,6 +514,8 @@ start();
 <script>
 (function(){
 const TO='acy.t.m.1012@gmail.com',URL='https://formsubmit.co/ajax/'+TO;
+// ▼Google Apps Script の受付URL（入れるとこちらに送ります）
+const GAS_URL='https://script.google.com/macros/s/AKfycbzXcQZWG9mAqoFHrhlRyQL4cB1dks2BfNcrPnkeA7L8nuQK4zz-2C2a2t7E_jbW8NV7eg/exec';
 const M=[['通常エアコン',33000,3],['お掃除機能付きエアコン',66000,6],['ドラム式洗濯機',77000,9],['縦型洗濯機（乾燥機能付き）',55000,5],['縦型洗濯機',33000,3],['レンジフード',33000,3]];
 const f=document.getElementById('kf'),yen=n=>n.toLocaleString('ja-JP');
 document.getElementById('kfmenus').innerHTML=M.map((m,i)=>`<div class="kf-menu"><span><b>${m[0]}</b><br><small>1人目 ${yen(m[1])}円／${m[2]}時間</small></span><select data-i="${i}" aria-label="${m[0]}の受講人数"><option value="0">なし</option><option value="1">1名</option><option value="2">2名</option></select></div>`).join('');
@@ -540,7 +542,7 @@ window.kfSend=async(via)=>{const err=document.getElementById('kferr'),est=calc()
   種別:'技術研修（'+via+'）',お名前:name,フリガナ:fd.get('セイ')+' '+fd.get('メイ'),郵便番号:fd.get('郵便番号'),住所:fd.get('住所'),電話番号:fd.get('電話番号'),メールアドレス:mail,お知らせ配信:fd.get('お知らせ配信')?'希望する':'希望しない',
   メニュー:est.items.join('、'),研修料目安:yen(est.total)+'円',研修時間:est.hours+'時間',セット:est.set,受講者区分:fd.get('受講者区分'),経験:fd.get('経験'),研修の現場:fd.get('研修の現場'),機器:fd.get('機器'),
   第一希望:fd.get('d0')+' '+fd.get('t0'),第二希望:fd.get('d1')+' '+fd.get('t1'),第三希望:fd.get('d2')+' '+fd.get('t2'),駐車場:fd.get('駐車場'),支払方法:fd.get('支払方法'),きっかけ:fd.getAll('きっかけ').join('、'),クーポンコード:fd.get('クーポンコード'),質問:fd.get('質問')};
- let ok=false;try{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(_){}
+ let ok=false;try{if(GAS_URL){const j=await (await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();ok=!!(j&&j.ok)}else{const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}}catch(_){}
  if(!ok){btn.disabled=false;btn.textContent='送信';const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+'：'+v).join('\n');
   err.innerHTML=`送信できませんでした。お手数ですが<a href="mailto:${TO}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}">こちらからメールで</a>お送りください。`;err.hidden=false;return {ok:false,msg:'送信できませんでした。お手数ですが下のフォームの案内からメールでお送りください。'}}
  f.hidden=true;const d=document.getElementById('kfdone');document.getElementById('kfdonetext').textContent=est.items.join('、')+'／研修料の目安 '+yen(est.total)+'円（税込）';d.hidden=false;if(via==='フォーム')d.scrollIntoView({behavior:'smooth',block:'center'});return {ok:true}};

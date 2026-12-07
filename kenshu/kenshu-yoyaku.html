@@ -91,6 +91,8 @@ footer{text-align:center;font-size:11px;color:#64748B;padding:20px}
 // ▼申込内容の届け先メールアドレス（FormSubmit経由で自動送信。初回だけ届く確認メールの「Activate Form」を押してください）
 const TO_EMAIL = 'acy.t.m.1012@gmail.com';
 const SUBMIT_URL = 'https://formsubmit.co/ajax/' + TO_EMAIL;
+// ▼Google Apps Script の受付URL（入れるとこちらに送ります）
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzXcQZWG9mAqoFHrhlRyQL4cB1dks2BfNcrPnkeA7L8nuQK4zz-2C2a2t7E_jbW8NV7eg/exec';
 
 const DOG='<svg viewBox="0 0 52 52" width="100%" height="100%"><ellipse cx="11" cy="24" rx="8" ry="13" fill="#C98A3D"/><ellipse cx="41" cy="24" rx="8" ry="13" fill="#C98A3D"/><circle cx="26" cy="26" r="16" fill="#E8B56A"/><ellipse cx="26" cy="33" rx="9" ry="7" fill="#F6DDB0"/><circle cx="20" cy="24" r="2.3" fill="#2B1B0E"/><circle cx="32" cy="24" r="2.3" fill="#2B1B0E"/><ellipse cx="26" cy="30" rx="3.2" ry="2.3" fill="#2B1B0E"/><path d="M23 34q3 3 6 0" stroke="#2B1B0E" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 document.getElementById('bigAv').innerHTML='<span style="width:52px;height:52px;display:block">'+DOG+'</span>';
@@ -227,7 +229,7 @@ function confirmStep(nodes){
   const btn=b.querySelector('.btn'),x=b.querySelector('.err');btn.disabled=true;btn.textContent='送信中…';x.hidden=true;
   const mail={_subject:`【研修申込】${A.name}様 ${e.items.join('、')}`,_template:'table',_captcha:'false',_replyto:A.mail,...data};
   let ok=false;
-  try{const r=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}catch(_){ok=false}
+  try{if(GAS_URL){const j=await (await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(mail)})).json();ok=!!(j&&j.ok)}else{const r=await fetch(SUBMIT_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(mail)});const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)!=='false'}}catch(_){ok=false}
   if(!ok){
    const body=Object.entries(data).map(([k,v])=>k+'：'+v).join('\n');
    btn.disabled=false;btn.textContent='この内容で申し込む';
