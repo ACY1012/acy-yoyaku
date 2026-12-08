@@ -128,6 +128,7 @@ function estimate(){
 // ---- 質問の流れ ----
 const STEPS=[
  {key:'menu',q:'受講したいメニューと人数を選んでください。',sub:'＋を押すと研修料の目安が出ます（1メニュー2名まで）',type:'menu'},
+ {key:'toilet',q:'トイレ（便器のみ）の掃除研修も受けますか？',sub:'<b style="color:#D62F2F">無料</b>です。研修日にあわせて行います',type:'choice',opts:['受ける（無料）','受けない']},
  {key:'type',q:'受講されるのはどんな方ですか？',type:'choice',opts:['これから開業する','清掃・便利屋業者のスタッフ','副業・スキルアップ','その他']},
  {key:'exp',q:'クリーニングのご経験はありますか？',type:'choice',opts:['未経験','1年未満','1年以上']},
  {key:'site',q:'研修の現場はどちらになりますか？',sub:'研修の現場は受講者様にご提供いただいています',type:'choice',opts:['お客様のご自宅','お客様のご知人・ご友人・ご親戚のお宅','未定・相談したい'],one:true},
@@ -218,7 +219,7 @@ function stepExtra(){}
 
 function confirmStep(nodes){
  setBar(N);const e=estimate();
- const rows=[['メニュー',e.items.join('\n')],['研修料の目安',yen(e.total)+'（税込）'+(e.set?'\n'+e.set+'適用':'')],['研修時間','合計'+e.hours+'時間'],['受講される方',A.type],['ご経験',A.exp],['研修の現場',A.site],['機器',A.model||'未定'],['研修場所',(A.zip?'〒'+A.zip+'\n':'')+(A.pref==='その他'?'':A.pref)+A.address],['ご希望日',A.dateList.join('\n')],['駐車場',A.park],['お支払い',A.pay],['お名前',A.name+'（'+A.kana+'）'],['ご連絡先',A.tel+'\n'+A.mail],['ご質問',A.memo||'特になし']];
+ const rows=[['メニュー',e.items.join('\n')],['研修料の目安',yen(e.total)+'（税込）'+(e.set?'\n'+e.set+'適用':'')],['研修時間','合計'+e.hours+'時間'],['トイレ（便器のみ）',A.toilet||'受けない'],['受講される方',A.type],['ご経験',A.exp],['研修の現場',A.site],['機器',A.model||'未定'],['研修場所',(A.zip?'〒'+A.zip+'\n':'')+(A.pref==='その他'?'':A.pref)+A.address],['ご希望日',A.dateList.join('\n')],['駐車場',A.park],['お支払い',A.pay],['お名前',A.name+'（'+A.kana+'）'],['ご連絡先',A.tel+'\n'+A.mail],['ご質問',A.memo||'特になし']];
  nodes.push(bot(`<p class="q">${esc(A.name)}様、ありがとうございます！</p><p>この内容でお申し込みしてよろしいですか？</p>`));
  const b=box();nodes.push(b);
  b.innerHTML=`<div class="panel"><table class="sum">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
@@ -231,7 +232,7 @@ function confirmStep(nodes){
  b.querySelector('.skip').onclick=()=>location.reload();
  b.querySelector('.btn').onclick=async()=>{
   if(!b.querySelector('#agree').checked){const x=b.querySelector('.err');x.textContent='利用規約への同意にチェックを入れてください';x.hidden=false;return}
-  const data={種別:'技術研修',メニュー:e.items.join('、'),研修料目安:e.total,研修時間:e.hours,セット:e.set,受講者区分:A.type,経験:A.exp,研修の現場:A.site,機器:A.model,都道府県:A.pref,郵便番号:A.zip,住所:A.address,希望日:A.dateList.join(' / '),駐車場:A.park,支払い:A.pay,お名前:A.name,フリガナ:A.kana,電話番号:A.tel,メール:A.mail,きっかけ:(A.from||[]).join('、'),質問:A.memo,お知らせ配信:b.querySelector('#news').checked};
+  const data={種別:'技術研修',メニュー:e.items.join('、'),トイレ便器:A.toilet||'受けない',研修料目安:e.total,研修時間:e.hours,セット:e.set,受講者区分:A.type,経験:A.exp,研修の現場:A.site,機器:A.model,都道府県:A.pref,郵便番号:A.zip,住所:A.address,希望日:A.dateList.join(' / '),駐車場:A.park,支払い:A.pay,お名前:A.name,フリガナ:A.kana,電話番号:A.tel,メール:A.mail,きっかけ:(A.from||[]).join('、'),質問:A.memo,お知らせ配信:b.querySelector('#news').checked};
   const btn=b.querySelector('.btn'),x=b.querySelector('.err');btn.disabled=true;btn.textContent='送信中…';x.hidden=true;
   const mail={_subject:`【研修申込】${A.name}様 ${e.items.join('、')}`,_template:'table',_captcha:'false',_replyto:A.mail,...data};
   let ok=false;
