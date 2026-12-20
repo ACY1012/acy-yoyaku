@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>研修を受けた感想の入力｜エアコンクリーニングACY</title>
+<style>
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#F1F5F9;color:#13125E}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+h1{background:#13125E;color:#fff;font-size:20px;text-align:center;padding:16px;margin:0 0 16px}
+p.lead{font-size:15px;line-height:1.8;margin:0 0 20px}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:16px}
+small{font-weight:400;color:#4A5560}
+input,textarea,select{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;font-size:16px;border:1px solid #9AA5B1;border-radius:4px;background:#fff;font-family:inherit}
+button{width:100%;background:#F47E00;color:#fff;font-weight:900;font-size:17px;padding:14px;border:none;border-radius:30px;cursor:pointer}
+#msg{text-align:center;font-weight:700;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>研修を受けた感想を教えてください</h1>
+<p class="lead">ACYの技術研修ページに「研修を受けた人の声」として載せます。<br>2〜3行ずつで大丈夫です。お名前はイニシャルとエリアだけで載せます。</p>
+<form id="f">
+<label>お名前（イニシャルで載せます）<input name="お名前" required placeholder="例：山田 太郎"></label>
+<label>エリア<select name="エリア" required><option value="">選んでください</option><option>東北</option><option>関東</option><option>中部</option><option>関西</option><option>九州</option></select></label>
+<label>受けた研修<small>（複数あれば全部）</small><input name="受けた研修" required placeholder="例：通常エアコン、お掃除機能付きエアコン"></label>
+<label>研修を受ける前の不安<textarea name="受ける前の不安" rows="3" required placeholder="例：未経験で、分解して元に戻せるか不安でした。"></textarea></label>
+<label>受けてみてよかったこと<textarea name="よかったこと" rows="3" required placeholder="例：講師が横で手元を見てくれるので、失敗せずに最後までできました。"></textarea></label>
+<label>今の仕事にどう役立っているか<textarea name="役立っていること" rows="3" required placeholder="例：研修のあと1人で現場に入れるようになりました。"></textarea></label>
+<button type="submit">送信する</button>
+<p id="msg" hidden></p>
+</form>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,fd=new FormData(f),m=document.getElementById('msg'),b=f.querySelector('button');
+ b.disabled=true;b.textContent='送信中…';
+ const data={_subject:'【研修の声】'+fd.get('お名前')+'さん（'+fd.get('エリア')+'）',種別:'研修の声（スタッフ）'};
+ for(const [k,v] of fd.entries())data[k]=v;
+ let ok=false;try{const j=await (await fetch('https://script.google.com/macros/s/AKfycbzXcQZWG9mAqoFHrhlRyQL4cB1dks2BfNcrPnkeA7L8nuQK4zz-2C2a2t7E_jbW8NV7eg/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})).json();ok=!!(j&&j.ok)}catch(_){}
+ if(ok){f.reset();m.textContent='ありがとうございました！送信できました。';m.style.color='#1F4E9C'}
+ else{m.textContent='送信できませんでした。少し時間をおいてもう一度お試しください。';m.style.color='#C62828'}
+ m.hidden=false;b.disabled=false;b.textContent='送信する';
+});
+</script>
+</body>
+</html>
